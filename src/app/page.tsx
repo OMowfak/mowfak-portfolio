@@ -15,7 +15,7 @@ export default function Home() {
       <section className="shell pt-6" aria-label="Introduction">
         <div className="frame grid md:grid-cols-[1fr_minmax(0,0.9fr)]">
           <div className="@container flex min-w-0 flex-col justify-between gap-10 overflow-hidden px-5 py-8 md:px-8 md:py-10">
-            <h1 className="display rise text-[24cqw] leading-[0.95]">
+            <h1 className="display rise text-[19cqw] leading-[0.95]">
               Omar
               <br />
               Mowfak
