@@ -22,7 +22,7 @@ for await (const file of walk(srcDir)) {
   const text = await readFile(file, "utf8");
   for (const m of text.matchAll(/https:\/\/framerusercontent\.com\/images\/[A-Za-z0-9]+\.(?:png|jpe?g|webp|svg)/g)) urls.add(m[0]);
   // Project images are written as img("<id>.png") in src/data/projects.ts
-  for (const m of text.matchAll(/img\("([A-Za-z0-9]+\.(?:png|jpe?g|webp|svg))"\)/g))
+  for (const m of text.matchAll(/(?:img|IMG)\("([A-Za-z0-9]+\.(?:png|jpe?g|webp|svg))"\)/g))
     urls.add(`https://framerusercontent.com/images/${m[1]}`);
 }
 

@@ -5,7 +5,7 @@ import { Img } from "./Img";
 export function PageTitle({ children }: { children: string }) {
   return (
     <div className="frame border-t-0 px-4 py-6 md:px-8 md:py-10">
-      <h1 className="display break-words text-[15vw] md:text-[9.5rem]">{children}</h1>
+      <h1 className="display rise break-words text-[15vw] uppercase md:text-[9.5rem]">{children}</h1>
     </div>
   );
 }
@@ -103,10 +103,10 @@ export function RoadBanner({
   image?: string;
 }) {
   return (
-    <section className="relative isolate flex min-h-[70vh] items-start justify-center overflow-hidden border-y border-line">
+    <section className="relative isolate flex h-[100svh] min-h-[560px] items-start justify-center overflow-hidden border-y border-line">
       <Img url={image} alt="" className="-z-10" sizes="100vw" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-paper/70 via-paper/10 to-transparent" />
-      <div className="shell flex flex-col items-center pt-20 text-center">
+      <div className="shell flex flex-col items-center pt-16 text-center">
         {eyebrow && <p className="eyebrow mb-4">{eyebrow}</p>}
         <h2 className="heading max-w-4xl text-4xl md:text-7xl">{title}</h2>
         {cta && (

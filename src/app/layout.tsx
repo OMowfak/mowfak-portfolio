@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import "@fontsource-variable/inter";
-import "@fontsource/audiowide";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { CustomCursor } from "@/components/CustomCursor";
 import { site } from "@/data/site";
 
 export const metadata: Metadata = {
@@ -27,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         <main id="main">{children}</main>
         <Footer />
+        <CustomCursor />
       </body>
     </html>
   );

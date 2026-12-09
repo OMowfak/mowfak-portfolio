@@ -6,6 +6,7 @@ export function ProjectCard({ project, priority }: { project: Project; priority?
   return (
     <Link
       href={`/projects/${project.slug}`}
+      data-cursor="cassette"
       className="group frame mb-4 block break-inside-avoid bg-paper transition-transform hover:-translate-y-1"
     >
       <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
@@ -18,7 +19,7 @@ export function ProjectCard({ project, priority }: { project: Project; priority?
           alt={`${project.title} — cover`}
           fill={false}
           priority={priority}
-          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+          sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           className="group-hover:scale-[1.02]"
         />
       </div>
@@ -33,7 +34,7 @@ export function ProjectCard({ project, priority }: { project: Project; priority?
 
 export function ProjectGrid({ projects }: { projects: Project[] }) {
   return (
-    <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
+    <div className="columns-1 gap-4 sm:columns-2 lg:columns-3 xl:columns-4">
       {projects.map((p, i) => (
         <ProjectCard key={p.slug} project={p} priority={i < 3} />
       ))}

@@ -3,77 +3,104 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { nav, site } from "@/data/site";
+import { nav, site, socials } from "@/data/site";
+import { AudioToggle } from "./AudioToggle";
 
+/** Framer-style header: logo, “Play & scroll” music button, and a black menu square that opens a full menu panel. */
 export function Header() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
   useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   return (
-    <header className="sticky top-0 z-50 bg-paper/90 pt-3 backdrop-blur">
+    <header className="sticky top-0 z-50 pt-4">
       <div className="shell">
-        <div className="frame flex items-stretch justify-between bg-paper">
-          <Link href="/" className="flex items-center px-4 py-2 text-2xl tracking-[0.12em] md:px-6" aria-label="Home">
-            {site.shortName}
-          </Link>
-
-          <nav aria-label="Main" className="hidden items-stretch md:flex">
-            {nav.map((item) => {
-              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`flex items-center border-l border-line px-5 text-sm uppercase transition-colors hover:bg-ink hover:text-paper ${
-                    active ? "bg-ink text-paper" : ""
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-            <a
-              href={`mailto:${site.email}`}
-              className="flex items-center gap-3 border-l border-line bg-ink px-5 text-sm uppercase text-paper"
+        <div className="relative">
+          <div className="frame flex items-stretch justify-between bg-paper">
+            <Link
+              href="/"
+              className="flex items-center py-2 pl-5 text-2xl tracking-[0.16em] md:pl-8 md:text-[28px]"
+              aria-label={`${site.name} — home`}
             >
-              Hire me <span aria-hidden>→</span>
-            </a>
-          </nav>
+              {site.shortName}
+            </Link>
+            <div className="flex items-stretch">
+              <AudioToggle />
+              <button
+                type="button"
+                className="flex h-14 w-14 items-center justify-center bg-ink text-paper"
+                aria-expanded={open}
+                aria-controls="site-menu"
+                aria-label={open ? "Close menu" : "Open menu"}
+                onClick={() => setOpen((v) => !v)}
+              >
+                <span className="relative block h-3.5 w-6" aria-hidden>
+                  <span
+                    className={`absolute right-0 h-px bg-paper transition-all duration-300 ${
+                      open ? "top-[7px] w-6 rotate-45" : "top-0 w-4"
+                    }`}
+                  />
+                  <span
+                    className={`absolute right-0 top-[7px] h-px w-6 bg-paper transition-opacity ${open ? "opacity-0" : ""}`}
+                  />
+                  <span
+                    className={`absolute right-0 h-px w-6 bg-paper transition-all duration-300 ${
+                      open ? "top-[7px] -rotate-45" : "top-[14px]"
+                    }`}
+                  />
+                </span>
+              </button>
+            </div>
+          </div>
 
-          <button
-            type="button"
-            className="flex w-14 items-center justify-center border-l border-line bg-ink text-paper md:hidden"
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            aria-label={open ? "Close menu" : "Open menu"}
-            onClick={() => setOpen((v) => !v)}
+          <div
+            id="site-menu"
+            className={`absolute inset-x-0 top-full origin-top bg-ink p-6 text-paper transition-[opacity,transform] duration-300 md:p-8 ${
+              open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"
+            }`}
           >
-            <span className="relative block h-3 w-6" aria-hidden>
-              <span
-                className={`absolute left-0 h-px w-6 bg-paper transition-transform ${open ? "top-1.5 rotate-45" : "top-0"}`}
-              />
-              <span
-                className={`absolute left-0 h-px w-6 bg-paper transition-transform ${open ? "top-1.5 -rotate-45" : "top-3"}`}
-              />
-            </span>
-          </button>
+            <div className="flex flex-col gap-10 md:flex-row">
+              <nav aria-label="Main" className="flex flex-col gap-1 md:w-[70%]">
+                {[{ href: "/", label: "Home" }, ...nav].map((item) => {
+                  const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={`w-fit text-4xl font-medium leading-tight transition-opacity hover:opacity-60 ${
+                        active ? "underline underline-offset-8" : ""
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </nav>
+              <div className="flex flex-1 flex-col justify-between gap-8 text-sm">
+                <p className="text-paper/80">{site.footerBlurb}</p>
+                <ul className="flex flex-col gap-1 text-xs uppercase">
+                  {socials.map((s) => (
+                    <li key={s.label}>
+                      <a href={s.href} target={s.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="hover:underline">
+                        {s.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <a href={`mailto:${site.email}`} className="btn w-fit bg-paper text-ink">
+                  Hire me <span aria-hidden>→</span>
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
-
-        {open && (
-          <nav id="mobile-menu" aria-label="Mobile" className="frame mt-[-1px] bg-paper md:hidden">
-            {nav.map((item) => (
-              <Link key={item.href} href={item.href} className="block border-b border-line px-4 py-4 text-2xl uppercase last:border-b-0">
-                {item.label}
-              </Link>
-            ))}
-            <a href={`mailto:${site.email}`} className="flex items-center justify-between bg-ink px-4 py-4 uppercase text-paper">
-              Hire me <span aria-hidden>→</span>
-            </a>
-          </nav>
-        )}
       </div>
     </header>
   );

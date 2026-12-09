@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Img } from "@/components/Img";
 import { PageTitle, RoadBanner, WorkedWith } from "@/components/Sections";
+import { VintageWall } from "@/components/VintageWall";
+import { aboutWall } from "@/data/walls";
 import { decor, experience, site } from "@/data/site";
 
 export const metadata: Metadata = {
@@ -37,6 +39,10 @@ export default function AboutPage() {
         </div>
       </section>
 
+      <div className="pt-20">
+        <VintageWall background={aboutWall.background} items={aboutWall.items} />
+      </div>
+
       <WorkedWith />
 
       <RoadBanner title="Designing features with people at the center" image={decor.desert} />
@@ -54,7 +60,7 @@ export default function AboutPage() {
         </div>
         <ul className="grid border-l border-line sm:grid-cols-2 lg:grid-cols-3">
           {experience.map((e) => (
-            <li key={e.company} className="group border-b border-r border-line p-4 md:p-6">
+            <li key={e.company} data-cursor="view" className="group border-b border-r border-line p-4 md:p-6">
               <div className="frame relative aspect-[3/4] overflow-hidden">
                 <Img url={e.image} alt="" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
               </div>
