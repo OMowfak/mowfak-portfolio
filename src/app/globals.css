@@ -147,9 +147,9 @@
 /* Black-and-white van with a light bounce, like it is driving on the road */
 .van {
   filter: grayscale(1) contrast(1.15);
-  animation: bounce 0.6s ease-in-out infinite alternate;
+  animation: van-bob 0.6s ease-in-out infinite alternate;
 }
-@keyframes bounce {
+@keyframes van-bob {
   to {
     transform: translateY(-2px);
   }
