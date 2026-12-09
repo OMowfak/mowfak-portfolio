@@ -43,27 +43,31 @@ export const achievements = [
 const logo = (id: string) => `https://framerusercontent.com/images/${id}`;
 
 /**
- * Logo wall. `tone` decides how each logo is turned black-and-white:
- * mono = solid black silhouette, gray = greyscale (for logos on a white box),
- * invert = for logos drawn on a dark box. `size` gives square-ish logos more height.
+ * Logo wall — products and teams Omar designed for. Logos show as black silhouettes and
+ * switch to their original colours, with the product name, on hover.
+ * `invert` is for a logo drawn on its own dark box; `hoverBg` paints the cell behind
+ * logos that are made for dark backgrounds; `size: "lg"` gives stacked logos more height.
  */
-export type Client = { name: string; logo: string; tone: "mono" | "gray" | "invert"; size?: "lg" };
+export type Client = {
+  name: string;
+  logo: string;
+  invert?: boolean;
+  hoverBg?: string;
+  size?: "lg";
+};
 
 export const workedWith: Client[] = [
-  { name: "Bit68", logo: logo("5aarj3prh4EJITX6w2A0uJf0AY.png"), tone: "mono" },
-  { name: "Forsa", logo: logo("kdLKw3m0I53tLqb61ZeZp2ujlOk.png"), tone: "gray" },
-  { name: "Drive Finance", logo: logo("xrBrEkFq6SaBKCudNvKGoFUrY.svg"), tone: "mono" },
-  { name: "Breadfast", logo: logo("fM1A4vuP13mK0EEExggov4A5oo.svg"), tone: "mono" },
-  { name: "Banque du Caire", logo: logo("CsFghRfl1JGZyuGrv0cRVUmjwo.png"), tone: "mono" },
-  { name: "Ma3n Soft", logo: logo("nct4OxcG4thPYmaMXxzHeFad2Y8.png"), tone: "mono", size: "lg" },
-  { name: "PayMax", logo: logo("KTNRPwrxluYpXVWOnlbi9IWj27E.svg"), tone: "invert", size: "lg" },
-  { name: "PUIUX", logo: logo("TnmzcG0KoQ6wDaYVRio4k2bugZ4.svg"), tone: "gray" },
-  { name: "Fundicum", logo: logo("OQmZFF8FUeVBpaTCAUu3jglYZuU.png"), tone: "mono" },
-  { name: "Anbar", logo: logo("oaIwK4lFM75coxosxLW8PRGiQuk.svg"), tone: "gray", size: "lg" },
-  { name: "Patients Friends Association", logo: logo("btBkCItFkbk4ivr2cGmAFReiRg.svg"), tone: "invert" },
-  { name: "IEEE CS Mansoura", logo: logo("Agor3mIUBEyoTiKg4WY1pyMThE.png"), tone: "gray" },
-  { name: "CAT Reloaded", logo: logo("2DoaSDuJ9nx87R65g3kuBajx2Pk.svg"), tone: "mono" },
-  { name: "BrainUp", logo: logo("hMlubWN2aTC0BxahQbvGKE57zxI.png"), tone: "gray" },
+  { name: "Forsa", logo: logo("P6PzricffwQtfKYiMHxgNUu3B8.svg"), size: "lg" },
+  { name: "Drive Finance", logo: logo("xrBrEkFq6SaBKCudNvKGoFUrY.svg") },
+  { name: "Breadfast", logo: logo("fM1A4vuP13mK0EEExggov4A5oo.svg") },
+  { name: "Banque du Caire", logo: logo("CsFghRfl1JGZyuGrv0cRVUmjwo.png"), hoverBg: "#000000" },
+  { name: "PayMax", logo: "/logos/paymax.svg", size: "lg" },
+  { name: "Fundicum", logo: logo("OQmZFF8FUeVBpaTCAUu3jglYZuU.png") },
+  { name: "Anbar", logo: "/logos/anbar.svg", size: "lg" },
+  { name: "Patients Friends Association", logo: logo("btBkCItFkbk4ivr2cGmAFReiRg.svg"), invert: true, hoverBg: "#0D211B" },
+  { name: "IEEE CS Mansoura", logo: `${logo("hI3gHiNSprAnOma5AQQEw5Y2HqE.png")}?scale-down-to=1024` },
+  { name: "CAT Reloaded", logo: logo("2DoaSDuJ9nx87R65g3kuBajx2Pk.svg"), hoverBg: "#000000" },
+  { name: "BrainUp", logo: `${logo("5KB1qqtG4nZZSCB4IkPz6SL3D58.png")}?scale-down-to=1024` },
 ];
 
 export const experience = [

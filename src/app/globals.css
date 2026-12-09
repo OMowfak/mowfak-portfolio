@@ -154,23 +154,44 @@
     transform: translateY(-2px);
   }
 }
-/* Logo wall: every logo in black and white to match the site */
+/* Logo wall: black silhouettes; original colours + product name on hover */
+.logo-cell {
+  transition: background-color 0.35s ease;
+}
 .logo {
-  mix-blend-mode: multiply;
-  transition: filter 0.3s ease, transform 0.3s ease;
+  transition: filter 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .logo-mono {
   filter: brightness(0);
 }
-/* gray/invert: greyscale, then push light tones to white and the rest to black */
-.logo-gray {
-  filter: grayscale(1) brightness(0.68) contrast(5);
-}
 .logo-invert {
+  /* logo drawn on its own dark box: flip it to a black mark on white */
   filter: grayscale(1) invert(1) brightness(0.68) contrast(5);
+  mix-blend-mode: multiply;
 }
-li:hover > .logo {
-  transform: scale(1.06);
+.logo-name {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.logo-cell:hover .logo,
+.logo-cell:focus .logo {
+  filter: none;
+  mix-blend-mode: normal;
+  transform: translateY(-4px) scale(1.04);
+}
+.logo-cell:hover .logo-name,
+.logo-cell:focus .logo-name {
+  opacity: 1;
+  transform: none;
+}
+.logo-cell[data-dark]:hover,
+.logo-cell[data-dark]:focus {
+  background-color: var(--hover-bg);
+}
+.logo-cell[data-dark]:hover .logo-name,
+.logo-cell[data-dark]:focus .logo-name {
+  color: var(--color-paper);
 }
 /* Project journey: cards wake up as the van reaches their station */
 .station .station-card {

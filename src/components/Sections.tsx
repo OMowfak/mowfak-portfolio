@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { src } from "@/lib/image";
+
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+const logoSrc = (url: string) => (url.startsWith("/") ? `${basePath}${url}` : src(url));
 import { achievements, decor, workedWith } from "@/data/site";
 import { Img } from "./Img";
 
@@ -74,24 +77,38 @@ export function WorkedWith() {
           Teams and products I’ve helped shape.
         </h2>
       </div>
-      <ul className="grid grid-cols-2 gap-px border-x border-b border-line bg-line md:grid-cols-7">
+      <ul className="grid grid-cols-2 gap-px border-x border-b border-line bg-line md:grid-cols-4 lg:grid-cols-6">
         {workedWith.map((c) => (
           <li
             key={c.name}
-            title={c.name}
-            className="group flex min-h-28 items-center justify-center bg-paper px-5 py-6 md:min-h-32"
+            tabIndex={0}
+            className="logo-cell group relative flex min-h-32 items-center justify-center overflow-hidden bg-paper px-6 pb-9 pt-7 outline-none md:min-h-40"
+            style={c.hoverBg ? ({ ["--hover-bg" as string]: c.hoverBg } as React.CSSProperties) : undefined}
+            data-dark={c.hoverBg ? "" : undefined}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={src(c.logo)}
+              src={logoSrc(c.logo)}
               alt={c.name}
               loading="lazy"
-              className={`logo logo-${c.tone} h-auto w-auto max-w-full object-contain ${
-                c.size === "lg" ? "max-h-16 md:max-h-[72px]" : "max-h-10 md:max-h-12"
+              className={`logo ${c.invert ? "logo-invert" : "logo-mono"} h-auto w-auto max-w-full object-contain ${
+                c.size === "lg" ? "max-h-16 md:max-h-20" : "max-h-10 md:max-h-12"
               }`}
             />
+            <span className="logo-name pointer-events-none absolute inset-x-0 bottom-3 px-2 text-center text-[11px] font-medium uppercase tracking-wide">
+              {c.name}
+            </span>
           </li>
         ))}
+        <li className="col-span-1 bg-ink">
+          <Link
+            href="/contact"
+            className="flex h-full min-h-32 flex-col items-center justify-center gap-2 px-4 text-center text-paper md:min-h-40"
+          >
+            <span className="flux-label text-xl leading-none md:text-2xl">Your product?</span>
+            <span className="text-[11px] font-medium uppercase tracking-wide">Let’s talk →</span>
+          </Link>
+        </li>
       </ul>
       <p className="mx-auto mt-8 max-w-md text-center text-sm">
         From BNPL fintech and hospital systems to student communities, I’ve designed across Fintech, Healthcare, HR,
