@@ -162,11 +162,12 @@
 .logo-mono {
   filter: brightness(0);
 }
+/* gray/invert: greyscale, then push light tones to white and the rest to black */
 .logo-gray {
-  filter: grayscale(1) contrast(1.15);
+  filter: grayscale(1) brightness(0.68) contrast(5);
 }
 .logo-invert {
-  filter: grayscale(1) invert(1) contrast(3);
+  filter: grayscale(1) invert(1) brightness(0.68) contrast(5);
 }
 li:hover > .logo {
   transform: scale(1.06);
