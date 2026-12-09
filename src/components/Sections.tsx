@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { src } from "@/lib/image";
 import { achievements, decor, workedWith } from "@/data/site";
 import { Img } from "./Img";
 
@@ -73,13 +74,22 @@ export function WorkedWith() {
           Teams and products I’ve helped shape.
         </h2>
       </div>
-      <ul className="grid grid-cols-2 border-x border-b border-line sm:grid-cols-3 lg:grid-cols-4">
-        {workedWith.map((name) => (
+      <ul className="grid grid-cols-2 gap-px border-x border-b border-line bg-line md:grid-cols-7">
+        {workedWith.map((c) => (
           <li
-            key={name}
-            className="flex min-h-28 items-center justify-center border-b border-r border-line px-4 text-center text-lg font-semibold tracking-tight [&:nth-child(2n)]:border-r-0 sm:[&:nth-child(2n)]:border-r sm:[&:nth-child(3n)]:border-r-0 lg:[&:nth-child(3n)]:border-r lg:[&:nth-child(4n)]:border-r-0"
+            key={c.name}
+            title={c.name}
+            className="group flex min-h-28 items-center justify-center bg-paper px-5 py-6 md:min-h-32"
           >
-            {name}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={src(c.logo)}
+              alt={c.name}
+              loading="lazy"
+              className={`logo logo-${c.tone} h-auto w-auto max-w-full object-contain ${
+                c.size === "lg" ? "max-h-16 md:max-h-[72px]" : "max-h-10 md:max-h-12"
+              }`}
+            />
           </li>
         ))}
       </ul>

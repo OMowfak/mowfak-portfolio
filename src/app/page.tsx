@@ -34,8 +34,10 @@ export default function Home() {
         </div>
       </section>
 
+      <WorkedWith />
+
       {/* Projects as stations on a winding road — the van drives past them as you scroll */}
-      <section className="pt-24" aria-labelledby="projects">
+      <section className="pt-4" aria-labelledby="projects">
         <div className="shell">
           <SectionHead
             eyebrow="Projects"
@@ -68,7 +70,6 @@ export default function Home() {
         cta={{ href: "/about", label: "More about me" }}
       />
 
-      <WorkedWith />
     </>
   );
 }
