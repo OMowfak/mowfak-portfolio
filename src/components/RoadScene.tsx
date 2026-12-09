@@ -14,7 +14,7 @@ const line = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinec
 
 /* ---------- Design-themed line drawings ---------- */
 
-function Signpost({ label }: { label: string }) {
+export function Signpost({ label }: { label: string }) {
   return (
     <div className="flex h-full flex-col items-center">
       <span className="flux-label whitespace-nowrap border-2 border-ink bg-paper px-2.5 py-1 text-[15px] leading-none">
@@ -25,7 +25,7 @@ function Signpost({ label }: { label: string }) {
   );
 }
 
-function PenTool() {
+export function PenTool() {
   return (
     <svg viewBox="0 0 150 90" className="h-full w-full">
       {/* bezier curve with anchors and handles */}
@@ -47,7 +47,7 @@ function PenTool() {
   );
 }
 
-function SelectionFrame() {
+export function SelectionFrame() {
   const handles = [
     [0, 0], [60, 0], [120, 0], [0, 40], [120, 40], [0, 80], [60, 80], [120, 80],
   ];
@@ -65,7 +65,7 @@ function SelectionFrame() {
   );
 }
 
-function Cursor({ name }: { name: string }) {
+export function Cursor({ name }: { name: string }) {
   return (
     <div className="flex items-start">
       <svg viewBox="0 0 24 30" className="h-[30px] w-6 shrink-0">
@@ -76,7 +76,7 @@ function Cursor({ name }: { name: string }) {
   );
 }
 
-function StickyNote({ text }: { text: string }) {
+export function StickyNote({ text }: { text: string }) {
   return (
     <div className="flex h-full w-full -rotate-6 flex-col justify-between border-2 border-ink bg-paper p-2 shadow-[4px_4px_0_0_var(--color-ink)]">
       <span className="text-[12px] font-medium uppercase leading-tight">{text}</span>
@@ -85,7 +85,7 @@ function StickyNote({ text }: { text: string }) {
   );
 }
 
-function PhoneWireframe() {
+export function PhoneWireframe() {
   return (
     <svg viewBox="0 0 60 110" className="h-full w-full">
       <rect x="2" y="2" width="56" height="106" rx="9" {...line} />
@@ -99,7 +99,7 @@ function PhoneWireframe() {
   );
 }
 
-function Swatches() {
+export function Swatches() {
   const tones = ["#000", "#444", "#888", "#ccc"];
   return (
     <div className="flex flex-col items-start gap-1">
@@ -117,7 +117,7 @@ function Swatches() {
   );
 }
 
-function ComponentIcon() {
+export function ComponentIcon() {
   return (
     <svg viewBox="0 0 60 60" className="h-full w-full">
       <path d="M30 4 L 40 14 L 30 24 L 20 14 Z M46 20 L 56 30 L 46 40 L 36 30 Z M30 36 L 40 46 L 30 56 L 20 46 Z M14 20 L 24 30 L 14 40 L 4 30 Z" {...line} />
@@ -125,7 +125,7 @@ function ComponentIcon() {
   );
 }
 
-function LayoutGrid() {
+export function LayoutGrid() {
   return (
     <svg viewBox="0 0 110 70" className="h-full w-full">
       <rect x="1" y="1" width="108" height="68" {...line} strokeWidth={1.5} />

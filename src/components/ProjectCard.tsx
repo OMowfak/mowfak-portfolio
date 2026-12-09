@@ -2,12 +2,12 @@ import Link from "next/link";
 import type { Project } from "@/data/projects";
 import { Img } from "./Img";
 
-export function ProjectCard({ project, priority }: { project: Project; priority?: boolean }) {
+export function ProjectCard({ project, priority, flat }: { project: Project; priority?: boolean; flat?: boolean }) {
   return (
     <Link
       href={`/projects/${project.slug}`}
       data-cursor="cassette"
-      className="group frame mb-4 block break-inside-avoid bg-paper transition-transform hover:-translate-y-1"
+      className={`group frame block bg-paper transition-transform hover:-translate-y-1 ${flat ? "" : "mb-4 break-inside-avoid"}`}
     >
       <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
         <h3 className="text-base">{project.title}</h3>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Img } from "@/components/Img";
-import { ProjectGrid } from "@/components/ProjectCard";
-import { RoadScene } from "@/components/RoadScene";
+import { ProjectCard } from "@/components/ProjectCard";
+import { ProjectJourney } from "@/components/ProjectJourney";
 import { Achievements, RoadBanner, SectionHead, WorkedWith } from "@/components/Sections";
 import { VintageWall } from "@/components/VintageWall";
 import { projects } from "@/data/projects";
@@ -34,20 +34,24 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Van on the road, then the projects — the Framer “Projects x Car” section */}
-      <div className="shell pt-20">
-        <RoadScene />
-      </div>
-
-      <section className="shell py-20" aria-labelledby="projects">
-        <SectionHead
-          eyebrow="Projects"
-          title="Products designed for real people"
-          intro="Selected work across fintech, healthcare, HR, EdTech, and real estate — from the first user flow to a shipped design system."
-          action={{ href: "/projects", label: "View all" }}
+      {/* Projects as stations on a winding road — the van drives past them as you scroll */}
+      <section className="pt-24" aria-labelledby="projects">
+        <div className="shell">
+          <SectionHead
+            eyebrow="Projects"
+            title="Products designed for real people"
+            intro="Selected work across fintech, healthcare, HR, EdTech, and real estate — scroll to drive past each stop."
+            action={{ href: "/projects", label: "View all" }}
+          />
+        </div>
+        <ProjectJourney
+          stations={projects.slice(0, 8).map((p, i) => ({
+            key: p.slug,
+            title: p.title,
+            node: <ProjectCard project={p} priority={i < 2} flat />,
+          }))}
         />
-        <ProjectGrid projects={projects.slice(0, 8)} />
-        <div className="mt-6 flex justify-center">
+        <div className="shell flex justify-center pb-24 pt-10">
           <Link href="/projects" className="btn">
             All {projects.length} projects <span aria-hidden>→</span>
           </Link>

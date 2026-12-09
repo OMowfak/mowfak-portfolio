@@ -154,6 +154,31 @@
     transform: translateY(-2px);
   }
 }
+/* Project journey: cards wake up as the van reaches their station */
+.station .station-card {
+  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.station[data-state="ahead"] .station-card {
+  opacity: 0.4;
+  transform: translateY(16px);
+}
+.station[data-state="here"] .station-card {
+  transform: translateY(-8px);
+}
+.station[data-state="here"] .station-card > a {
+  box-shadow: 8px 8px 0 0 var(--color-ink);
+}
+.station-sign {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+.station:not([data-state="ahead"]) .station-sign {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.journey-van {
+  filter: grayscale(1) contrast(1.15);
+  will-change: transform;
+}
 .wall-card {
   opacity: calc(0.5 + var(--wall-p, 1) * 0.5);
   scale: calc(0.5 + var(--wall-p, 1) * 0.5);
