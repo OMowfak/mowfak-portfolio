@@ -188,7 +188,7 @@
 .logo-cell[data-dark]:focus .logo-name {
   color: var(--color-paper);
 }
-/* Road trip: van on the desert road, billboards open into case-study cards */
+/* Road trip: van on the desert road; stations colour in and become clickable when it arrives */
 .rt-van {
   animation: rt-bob 0.5s ease-in-out infinite alternate;
 }
@@ -215,9 +215,16 @@
 .rt-board:hover .rt-shot {
   filter: none;
 }
-.rt-card[data-open="true"] .rt-shot {
-  filter: none;
-  transition-delay: 0.15s;
+.rt-board .rt-cta {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.3s ease 0.2s, transform 0.3s ease 0.2s;
+}
+.rt-board[data-state="here"] .rt-cta,
+.rt-board:hover .rt-cta,
+.rt-board:focus-visible .rt-cta {
+  opacity: 1;
+  transform: none;
 }
 .rt-board .rt-frame {
   transition: box-shadow 0.3s ease;
@@ -229,39 +236,6 @@
 .rt-board[data-state="passed"] .rt-sign {
   background: var(--color-ink);
   color: var(--color-paper);
-}
-.rt-card {
-  top: calc(env(safe-area-inset-top) + 15rem);
-  left: calc(50% - min(46vw, 220px));
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(24px) scale(0.92);
-  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.45s;
-}
-@media (min-width: 900px) {
-  .rt-card {
-    top: 26svh;
-  }
-  .rt-card[data-side="left"] {
-    left: 4vw;
-    transform-origin: 30% 100%;
-  }
-  .rt-card[data-side="right"] {
-    left: auto;
-    right: 4vw;
-    transform-origin: 70% 100%;
-  }
-}
-.rt-card[data-open="true"] {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
-}
-@media (max-width: 899px) {
-  .rt-card .text-muted {
-    display: none;
-  }
 }
 /* Project journey: cards wake up as the van reaches their station */
 .station .station-card {
