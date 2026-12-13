@@ -13,25 +13,6 @@ import { homeWall } from "@/data/walls";
 export default function Home() {
   return (
     <>
-      {/* The van's story in one section: a road of UI-shot billboards, then the Case station's pumps */}
-      <VanStory
-        shots={projects.slice(0, 6).map((p) => ({
-          slug: p.slug,
-          title: p.title,
-          subtitle: p.subtitle,
-          year: p.year,
-          services: p.services,
-          shot: src(p.images.banner1),
-        }))}
-        cases={projects.slice(0, 3).map((p) => ({
-          slug: p.slug,
-          title: p.title,
-          year: p.year,
-          shot: src(p.images.cover),
-        }))}
-        totalCases={projects.length}
-      />
-
       {/* Hero — bordered box with the name in Flux and the portrait on the right */}
       <section className="shell pt-6" aria-label="Introduction">
         <div className="frame grid md:grid-cols-[1fr_minmax(0,0.9fr)]">
@@ -54,6 +35,25 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* The van's story in one section: a road of UI-shot billboards, then the Case station's pumps */}
+      <VanStory
+        shots={projects.slice(0, 6).map((p) => ({
+          slug: p.slug,
+          title: p.title,
+          subtitle: p.subtitle,
+          year: p.year,
+          services: p.services,
+          shot: src(p.images.banner1),
+        }))}
+        cases={projects.slice(0, 3).map((p) => ({
+          slug: p.slug,
+          title: p.title,
+          year: p.year,
+          shot: src(p.images.cover),
+        }))}
+        totalCases={projects.length}
+      />
 
       <WorkedWith />
 
