@@ -34,7 +34,7 @@ export function Header() {
               <AudioToggle />
               <button
                 type="button"
-                className="flex h-14 w-14 items-center justify-center bg-ink text-paper"
+                className="m-1.5 flex h-11 w-11 items-center justify-center bg-ink text-paper"
                 aria-expanded={open}
                 aria-controls="site-menu"
                 aria-label={open ? "Close menu" : "Open menu"}
