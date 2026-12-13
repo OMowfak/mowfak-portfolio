@@ -364,7 +364,7 @@ export function RoadTrip({ stops }: { stops: RoadStop[] }) {
                 src={st.shot}
                 alt={`${st.title} UI`}
                 loading="lazy"
-                className="block aspect-[16/9] w-full border-b-[3px] border-ink object-cover object-top"
+                className="block aspect-[16/9] max-h-[30svh] w-full border-b-[3px] border-ink object-cover object-top"
               />
               <span className="block p-4">
                 <span className="block text-xl font-bold leading-tight md:text-2xl">{st.title}</span>
