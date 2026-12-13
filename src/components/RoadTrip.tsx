@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -46,8 +46,39 @@ const POST_P = 1.1; // reflector post spacing
 const Z_NEAR = 0.3;
 const Z_FAR = 7;
 
-export function RoadTrip({ stops }: { stops: RoadStop[] }) {
-  const sectionRef = useRef<HTMLElement>(null);
+const DRIVE = 0.42; // screens of scrolling per unit of road
+const DWELL = 0.75; // screens of scrolling spent parked at a station
+
+/** Scroll → distance keyframes: drive, then pause a little at every station. */
+export function roadTripPlan(count: number) {
+  const stopAt = Array.from({ length: count }, (_, i) => FIRST + i * GAP);
+  const END = stopAt[stopAt.length - 1] + 1.2;
+  const keys: { s: number; d: number }[] = [{ s: 0, d: 0 }];
+  let s = 0;
+  let at = 0;
+  for (const d of stopAt) {
+    s += (d - at) * DRIVE;
+    keys.push({ s, d });
+    s += DWELL;
+    keys.push({ s, d });
+    at = d;
+  }
+  s += (END - at) * DRIVE;
+  keys.push({ s, d: END });
+  return { stopAt, END, keys, screens: s };
+}
+
+/** Scene 1 of the van story: the open road. Driven by the scroll position of `sectionRef`, starting `offset` screens in. */
+export function RoadTrip({
+  stops,
+  sectionRef,
+  offset,
+}: {
+  stops: RoadStop[];
+  sectionRef: RefObject<HTMLElement | null>;
+  offset: number;
+}) {
+  const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const dashRef = useRef<SVGGElement>(null);
   const postRef = useRef<SVGGElement>(null);
@@ -57,34 +88,16 @@ export function RoadTrip({ stops }: { stops: RoadStop[] }) {
 
   useEffect(() => {
     const section = sectionRef.current;
+    const root = rootRef.current;
     const stage = stageRef.current;
     const dashG = dashRef.current;
     const postG = postRef.current;
-    if (!section || !stage || !dashG || !postG) return;
+    if (!section || !root || !stage || !dashG || !postG) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const NS = "http://www.w3.org/2000/svg";
 
-    const stopAt = stops.map((_, i) => FIRST + i * GAP);
-    const END = stopAt[stopAt.length - 1] + 1.2;
+    const { stopAt, END, keys } = roadTripPlan(stops.length);
     const left = (i: number) => i % 2 === 0;
-
-    // Scroll → distance keyframes: drive, then pause a little at every station.
-    const DRIVE = 0.42; // screens of scrolling per unit of road
-    const DWELL = 0.75; // screens of scrolling spent parked at a station
-    const keys: { s: number; d: number }[] = [{ s: 0, d: 0 }];
-    let s = 0;
-    let at = 0;
-    for (const d of stopAt) {
-      s += (d - at) * DRIVE;
-      keys.push({ s, d });
-      s += DWELL;
-      keys.push({ s, d });
-      at = d;
-    }
-    s += (END - at) * DRIVE;
-    keys.push({ s, d: END });
-    const totalScreens = s;
-    section.style.height = `${(totalScreens + 1) * 100}svh`;
 
     const distFor = (screens: number) => {
       if (screens <= 0) return 0;
@@ -123,7 +136,7 @@ export function RoadTrip({ stops }: { stops: RoadStop[] }) {
     // Fit the 1344×756 stage to the screen: cover on wide screens; on tall screens show more
     // of the road's width and let the sky colour fill the top.
     const fit = () => {
-      const W = section.clientWidth;
+      const W = root.clientWidth;
       const H = window.innerHeight;
       const sc = Math.max(W / IMG_W, Math.min(H / IMG_H, W / (IMG_W * 0.62)));
       const x = (W - IMG_W * sc) / 2;
@@ -205,7 +218,7 @@ export function RoadTrip({ stops }: { stops: RoadStop[] }) {
 
     const onScroll = () => {
       const top = section.getBoundingClientRect().top;
-      target = distFor(-top / window.innerHeight);
+      target = distFor(-top / window.innerHeight - offset);
       if (!raf) raf = requestAnimationFrame(tick);
     };
     const onResize = () => {
@@ -227,11 +240,10 @@ export function RoadTrip({ stops }: { stops: RoadStop[] }) {
       ro.disconnect();
       cancelAnimationFrame(raf);
     };
-  }, [stops]);
+  }, [stops, sectionRef, offset]);
 
   return (
-    <section ref={sectionRef} className="road-trip relative" aria-labelledby="road-trip-title">
-      <div className="sticky top-0 h-[100svh] overflow-hidden bg-[#8f8f8f]">
+    <div ref={rootRef} className="road-trip absolute inset-0 overflow-hidden bg-[#8f8f8f]">
 
         {/* Stage in photo pixels */}
         <div
@@ -323,7 +335,7 @@ export function RoadTrip({ stops }: { stops: RoadStop[] }) {
         </div>
 
         {/* Heading and progress */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-[1100] pt-24 text-center md:pt-28">
+        <div className="vs-head pointer-events-none absolute inset-x-0 top-0 z-[1100] pt-24 text-center md:pt-28">
           <p className="eyebrow">Road trip</p>
           <h2 id="road-trip-title" className="heading mx-auto mt-2 max-w-2xl px-4 text-3xl md:text-5xl">
             A gallery of shots from the road
@@ -339,7 +351,6 @@ export function RoadTrip({ stops }: { stops: RoadStop[] }) {
           </div>
         </div>
 
-      </div>
-    </section>
+    </div>
   );
 }

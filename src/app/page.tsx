@@ -2,8 +2,7 @@ import Link from "next/link";
 import { Img } from "@/components/Img";
 import { ProjectCard } from "@/components/ProjectCard";
 import { ProjectJourney } from "@/components/ProjectJourney";
-import { RoadTrip } from "@/components/RoadTrip";
-import { CaseStation } from "@/components/CaseStation";
+import { VanStory } from "@/components/VanStory";
 import { src } from "@/lib/image";
 import { Achievements, RoadBanner, SectionHead, WorkedWith } from "@/components/Sections";
 import { VintageWall } from "@/components/VintageWall";
@@ -39,9 +38,9 @@ export default function Home() {
 
       <WorkedWith />
 
-      {/* Road trip: the van drives past billboards of UI shots */}
-      <RoadTrip
-        stops={projects.slice(0, 6).map((p) => ({
+      {/* The van's story in one section: a road of UI-shot billboards, then the Case station */}
+      <VanStory
+        shots={projects.slice(0, 6).map((p) => ({
           slug: p.slug,
           title: p.title,
           subtitle: p.subtitle,
@@ -49,17 +48,13 @@ export default function Home() {
           services: p.services,
           shot: src(p.images.banner1),
         }))}
-      />
-
-      {/* …then pulls into the Case station: every pump is a featured case study */}
-      <CaseStation
-        total={projects.length}
-        stops={projects.slice(0, 5).map((p) => ({
+        cases={projects.slice(0, 5).map((p) => ({
           slug: p.slug,
           title: p.title,
           year: p.year,
           shot: src(p.images.cover),
         }))}
+        totalCases={projects.length}
       />
 
       {/* Projects as stations on a winding road — the van drives past them as you scroll */}

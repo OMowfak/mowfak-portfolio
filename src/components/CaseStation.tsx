@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -33,8 +33,41 @@ const STOP_OFFSET = 150; // the van stops just before each pump, so the pump sta
 const START_X = -220;
 const CARD_W = 112;
 
-export function CaseStation({ stops, total }: { stops: CaseStop[]; total: number }) {
-  const sectionRef = useRef<HTMLElement>(null);
+const DRIVE = 0.0026; // screens of scrolling per pixel driven
+const DWELL = 0.8;
+
+/** Scroll → van position keyframes: drive in, then pause at every pump. */
+export function caseStationPlan(count: number) {
+  const stopAt = PUMPS.slice(0, count).map((p) => p.x - STOP_OFFSET);
+  const END = stopAt[stopAt.length - 1];
+  const keys: { s: number; x: number }[] = [{ s: 0, x: START_X }];
+  let s = 0;
+  let at = START_X;
+  for (const x of stopAt) {
+    s += (x - at) * DRIVE;
+    keys.push({ s, x });
+    s += DWELL;
+    keys.push({ s, x });
+    at = x;
+  }
+  s += (END - at) * DRIVE;
+  keys.push({ s, x: END });
+  return { stopAt, END, keys, screens: s };
+}
+
+/** Scene 2 of the van story: the Case station. Driven by the scroll position of `sectionRef`, starting `offset` screens in. */
+export function CaseStation({
+  stops,
+  total,
+  sectionRef,
+  offset,
+}: {
+  stops: CaseStop[];
+  total: number;
+  sectionRef: RefObject<HTMLElement | null>;
+  offset: number;
+}) {
+  const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const vanRef = useRef<HTMLDivElement>(null);
   const cardsRef = useRef<(HTMLAnchorElement | null)[]>([]);
@@ -44,30 +77,12 @@ export function CaseStation({ stops, total }: { stops: CaseStop[]; total: number
 
   useEffect(() => {
     const section = sectionRef.current;
+    const root = rootRef.current;
     const stage = stageRef.current;
     const van = vanRef.current;
-    if (!section || !stage || !van) return;
+    if (!section || !root || !stage || !van) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const pumps = PUMPS.slice(0, stops.length);
-    const stopAt = pumps.map((p) => p.x - STOP_OFFSET);
-    const END = stopAt[stopAt.length - 1];
-
-    // Scroll → van position: drive in, then pause at every pump.
-    const DRIVE = 0.0026; // screens of scrolling per pixel driven
-    const DWELL = 0.8;
-    const keys: { s: number; x: number }[] = [{ s: 0, x: START_X }];
-    let s = 0;
-    let at = START_X;
-    for (const x of stopAt) {
-      s += (x - at) * DRIVE;
-      keys.push({ s, x });
-      s += DWELL;
-      keys.push({ s, x });
-      at = x;
-    }
-    s += (END - at) * DRIVE;
-    keys.push({ s, x: END });
-    section.style.height = `${(s + 1.2) * 100}svh`;
+    const { stopAt, END, keys } = caseStationPlan(stops.length);
 
     const xFor = (screens: number) => {
       if (screens <= 0) return START_X;
@@ -84,7 +99,7 @@ export function CaseStation({ stops, total }: { stops: CaseStop[]; total: number
     let baseY = 0;
     let W = 0;
     const fit = () => {
-      W = section.clientWidth;
+      W = root.clientWidth;
       const H = window.innerHeight;
       sc = Math.max(W / IMG_W, Math.min(H / IMG_H, W / (IMG_W * 0.62)));
       baseX = (W - IMG_W * sc) / 2;
@@ -129,7 +144,7 @@ export function CaseStation({ stops, total }: { stops: CaseStop[]; total: number
     };
     const onScroll = () => {
       const top = section.getBoundingClientRect().top;
-      target = xFor(-top / window.innerHeight);
+      target = xFor(-top / window.innerHeight - offset);
       if (!raf) raf = requestAnimationFrame(tick);
     };
     const onResize = () => {
@@ -149,11 +164,10 @@ export function CaseStation({ stops, total }: { stops: CaseStop[]; total: number
       window.removeEventListener("resize", onResize);
       cancelAnimationFrame(raf);
     };
-  }, [stops]);
+  }, [stops, sectionRef, offset]);
 
   return (
-    <section ref={sectionRef} className="case-station relative" aria-labelledby="case-station-title">
-      <div className="sticky top-0 h-[100svh] overflow-hidden bg-[#8a8a8a]">
+    <div ref={rootRef} className="case-station absolute inset-0 overflow-hidden bg-[#8a8a8a]">
         <div
           ref={stageRef}
           className="cs-stage absolute left-0 top-0 origin-top-left"
@@ -243,7 +257,7 @@ export function CaseStation({ stops, total }: { stops: CaseStop[]; total: number
         </div>
 
         {/* Heading and progress */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-30 pt-24 text-center md:pt-28">
+        <div className="vs-head pointer-events-none absolute inset-x-0 top-0 z-30 pt-24 text-center md:pt-28">
           <p className="eyebrow">Next stop</p>
           <h2 id="case-station-title" className="heading mx-auto mt-2 max-w-2xl px-4 text-3xl md:text-5xl">
             Case station: fill up on case studies
@@ -258,7 +272,6 @@ export function CaseStation({ stops, total }: { stops: CaseStop[]; total: number
             <span className="flux-label text-base leading-none">{`Pump ${String(stops.length).padStart(2, "0")}`}</span>
           </div>
         </div>
-      </div>
-    </section>
+    </div>
   );
 }
