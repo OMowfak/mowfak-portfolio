@@ -13,49 +13,37 @@ export type CaseStop = {
 };
 
 /*
- * The gas-station photo is 1344×756 and everything in the stage uses those pixels.
- * The parked van was cut out of the photo (and the gap filled), so it can drive along the
- * forecourt. Pump centres and the tops of their screens, measured on the photo:
+ * The gas-station photo is 1344×756; everything in the stage uses those pixels.
+ * The parked van was cut out (and the gap filled) so it can drive in. Each pump's front face,
+ * measured on the photo: the case study plays on the pump's screen, its name sits on the body.
  */
 const IMG_W = 1344;
 const IMG_H = 756;
 const PUMPS = [
-  { x: 592, top: 534, shift: 30 }, // nudged right to keep the "Case station" sign readable
-  { x: 722, top: 528, shift: 0 },
-  { x: 873, top: 528, shift: 0 },
-  { x: 997, top: 536, shift: 0 },
-  { x: 1158, top: 532, shift: 0 },
+  { x: 694, y: 511, w: 28, h: 84 },
+  { x: 928, y: 513, w: 29, h: 70 },
+  { x: 1004, y: 510, w: 26, h: 82 },
 ];
-const VAN_W = 243;
-const VAN_H = 178;
-const VAN_BOTTOM = 690; // the van drives along the front of the forecourt
-const STOP_OFFSET = 150; // the van stops just before each pump, so the pump stays in view
-const START_X = -220;
-const CARD_W = 112;
+const VAN = { x: 734, y: 497, w: 171, h: 153 }; // parked spot (top-left and size)
+const ALL_SIGN = { x: 323, y: 353, w: 120, h: 46 }; // the small plate under the big sign
+const SCREEN_BASE_W = 220; // pump overlay width in CSS px before scaling to the pump
 
-const DRIVE = 0.0026; // screens of scrolling per pixel driven
-const DWELL = 0.8;
+const ARRIVE = 1.1; // screens: van drives in from the camera to its parking spot
+const MOVE = 0.65; // screens: camera glides to the next pump
+const DWELL = 0.85; // screens: close-up on a pump
+const OUTRO = 0.7; // screens: camera pulls back to the whole station
 
-/** Scroll → van position keyframes: drive in, then pause at every pump. */
+/** How many screens of scrolling the Case station needs. */
 export function caseStationPlan(count: number) {
-  const stopAt = PUMPS.slice(0, count).map((p) => p.x - STOP_OFFSET);
-  const END = stopAt[stopAt.length - 1];
-  const keys: { s: number; x: number }[] = [{ s: 0, x: START_X }];
-  let s = 0;
-  let at = START_X;
-  for (const x of stopAt) {
-    s += (x - at) * DRIVE;
-    keys.push({ s, x });
-    s += DWELL;
-    keys.push({ s, x });
-    at = x;
-  }
-  s += (END - at) * DRIVE;
-  keys.push({ s, x: END });
-  return { stopAt, END, keys, screens: s };
+  return { screens: ARRIVE + count * (MOVE + DWELL) + MOVE + OUTRO };
 }
 
-/** Scene 2 of the van story: the Case station. Driven by the scroll position of `sectionRef`, starting `offset` screens in. */
+type View = { cx: number; cy: number; zoom: number };
+const ease = (t: number) =>
+  t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+
+/** Scene 2 of the van story. Driven by the scroll position of `sectionRef`, starting `offset` screens in. */
 export function CaseStation({
   stops,
   total,
@@ -70,10 +58,11 @@ export function CaseStation({
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const vanRef = useRef<HTMLDivElement>(null);
-  const cardsRef = useRef<(HTMLAnchorElement | null)[]>([]);
+  const pumpsRef = useRef<(HTMLAnchorElement | null)[]>([]);
   const allRef = useRef<HTMLAnchorElement>(null);
   const countRef = useRef<HTMLSpanElement>(null);
   const barRef = useRef<HTMLSpanElement>(null);
+  const headRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -81,70 +70,130 @@ export function CaseStation({
     const stage = stageRef.current;
     const van = vanRef.current;
     if (!section || !root || !stage || !van) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const { stopAt, END, keys } = caseStationPlan(stops.length);
-
-    const xFor = (screens: number) => {
-      if (screens <= 0) return START_X;
-      for (let i = 1; i < keys.length; i++) {
-        const a = keys[i - 1];
-        const b = keys[i];
-        if (screens <= b.s) return b.s === a.s ? b.x : a.x + ((screens - a.s) / (b.s - a.s)) * (b.x - a.x);
-      }
-      return END;
-    };
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const pumps = PUMPS.slice(0, stops.length);
+    const n = pumps.length;
 
     let sc = 1;
-    let baseX = 0;
-    let baseY = 0;
     let W = 0;
+    let H = 0;
+    let overview: View = { cx: IMG_W / 2, cy: IMG_H / 2, zoom: 1 };
     const fit = () => {
       W = root.clientWidth;
-      const H = window.innerHeight;
+      H = window.innerHeight;
       sc = Math.max(W / IMG_W, Math.min(H / IMG_H, W / (IMG_W * 0.62)));
-      baseX = (W - IMG_W * sc) / 2;
-      baseY = H - IMG_H * sc;
-      stage.dataset.small = sc < 0.75 ? "true" : "false";
+      const baseX = (W - IMG_W * sc) / 2;
+      const baseY = H - IMG_H * sc;
+      overview = {
+        cx: (W / 2 - baseX) / sc,
+        cy: (H / 2 - baseY) / sc,
+        zoom: 1,
+      };
+    };
+    // Close-up on a pump: about 6× magnification, never taller than ~55% of the screen.
+    const pumpView = (i: number): View => {
+      const p = pumps[i];
+      const mag = Math.min(6, (0.55 * H) / p.h);
+      return {
+        cx: p.x + p.w / 2,
+        cy: p.y + p.h / 2 + 4,
+        zoom: Math.max(1, mag / sc),
+      };
+    };
+    const mix = (a: View, b: View, t: number): View => {
+      const e = ease(t);
+      return {
+        cx: a.cx + (b.cx - a.cx) * e,
+        cy: a.cy + (b.cy - a.cy) * e,
+        zoom: Math.exp(
+          Math.log(a.zoom) + (Math.log(b.zoom) - Math.log(a.zoom)) * e,
+        ),
+      };
     };
 
-    let cur = START_X;
-    let target = START_X;
+    /** Where the story is, a given number of screens into the station. */
+    const at = (s: number) => {
+      const arrive = clamp(s / ARRIVE);
+      let x = s - ARRIVE;
+      if (x <= 0) return { arrive, view: overview, focus: -1, end: false };
+      for (let i = 0; i < n; i++) {
+        const from = i === 0 ? overview : pumpView(i - 1);
+        if (x < MOVE)
+          return {
+            arrive,
+            view: mix(from, pumpView(i), x / MOVE),
+            focus: -1,
+            end: false,
+          };
+        x -= MOVE;
+        if (x < DWELL)
+          return { arrive, view: pumpView(i), focus: i, end: false };
+        x -= DWELL;
+      }
+      if (x < MOVE)
+        return {
+          arrive,
+          view: mix(pumpView(n - 1), overview, x / MOVE),
+          focus: -1,
+          end: false,
+        };
+      return { arrive, view: overview, focus: -1, end: true };
+    };
+
+    let cur = 0;
+    let target = 0;
     let raf = 0;
-    const cards = cardsRef.current;
+    const pumpEls = pumpsRef.current;
+    const progressEnd = ARRIVE + n * (MOVE + DWELL) + MOVE;
 
     const draw = () => {
-      // Follow the van sideways when the photo is wider than the screen (phones).
-      const minX = W - IMG_W * sc;
-      const want = W / 2 - (cur + VAN_W / 2) * sc;
-      const x = minX < 0 ? Math.min(0, Math.max(minX, want)) : baseX;
-      stage.style.transform = `translate(${x}px, ${baseY}px) scale(${sc})`;
+      const { arrive, view, focus, end } = at(cur);
+      const k = sc * view.zoom;
+      stage.style.transform = `translate(${W / 2 - view.cx * k}px, ${H / 2 - view.cy * k}px) scale(${k})`;
+      // The heading steps aside while the camera is close to a pump.
+      if (headRef.current)
+        headRef.current.style.opacity = String(
+          clamp(1 - (view.zoom - 1) / 0.5),
+        );
 
-      van.style.transform = `translate(${cur - VAN_W / 2}px, ${VAN_BOTTOM - VAN_H}px)`;
+      // The van drives away from the camera into its parking spot.
+      const a = ease(arrive);
+      const vs = 2.1 - 1.1 * a;
+      const bottom = 905 + (VAN.y + VAN.h - 905) * a;
+      const vx = 790 + (VAN.x + VAN.w / 2 - 790) * a;
+      van.style.transform = `translate(${vx - (VAN.w * vs) / 2}px, ${bottom - VAN.h * vs}px) scale(${vs})`;
 
-      stopAt.forEach((sx, i) => {
-        const el = cards[i];
+      pumpEls.forEach((el, i) => {
         if (!el) return;
-        const state = Math.abs(cur - sx) < 6 ? "here" : cur > sx ? "passed" : "ahead";
+        const state = i === focus ? "here" : "idle";
         if (el.dataset.state !== state) el.dataset.state = state;
       });
-      const done = cur >= END - 4;
-      if (allRef.current) allRef.current.dataset.state = done ? "here" : "ahead";
-      const reached = stopAt.filter((sx) => cur >= sx - 6).length;
-      if (countRef.current) countRef.current.textContent = `Pump ${String(Math.max(1, reached)).padStart(2, "0")}`;
+      if (allRef.current) allRef.current.dataset.state = end ? "here" : "idle";
+      const reached =
+        focus >= 0
+          ? focus + 1
+          : Math.min(
+              n,
+              Math.max(1, Math.ceil((cur - ARRIVE) / (MOVE + DWELL))),
+            );
+      if (countRef.current)
+        countRef.current.textContent = `Pump ${String(reached).padStart(2, "0")}`;
       if (barRef.current)
-        barRef.current.style.transform = `scaleX(${Math.max(0, Math.min(1, (cur - START_X) / (END - START_X)))})`;
+        barRef.current.style.transform = `scaleX(${clamp(cur / progressEnd)})`;
     };
 
     const tick = () => {
       raf = 0;
       const diff = target - cur;
-      cur = reduced || Math.abs(diff) < 0.2 ? target : cur + diff * 0.14;
+      cur = reduced || Math.abs(diff) < 0.0005 ? target : cur + diff * 0.14;
       draw();
       if (cur !== target) raf = requestAnimationFrame(tick);
     };
     const onScroll = () => {
       const top = section.getBoundingClientRect().top;
-      target = xFor(-top / window.innerHeight - offset);
+      target = Math.max(0, -top / window.innerHeight - offset);
       if (!raf) raf = requestAnimationFrame(tick);
     };
     const onResize = () => {
@@ -167,99 +216,129 @@ export function CaseStation({
   }, [stops, sectionRef, offset]);
 
   return (
-    <div ref={rootRef} className="case-station absolute inset-0 overflow-hidden bg-[#8a8a8a]">
-        <div
-          ref={stageRef}
-          className="cs-stage absolute left-0 top-0 origin-top-left"
-          style={{ width: IMG_W, height: IMG_H }}
-        >
-          <div className="rt-bw absolute inset-0">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`${basePath}/station/case-station.jpg`}
-              alt="A desert gas station called Case Station"
-              width={IMG_W}
-              height={IMG_H}
-              className="absolute inset-0 h-full w-full select-none"
-              draggable={false}
-            />
-            <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#8a8a8a] to-transparent" aria-hidden />
-          </div>
+    <div
+      ref={rootRef}
+      className="case-station absolute inset-0 overflow-hidden bg-[#8a8a8a]"
+    >
+      <div
+        ref={stageRef}
+        className="cs-stage absolute left-0 top-0 origin-top-left will-change-transform"
+        style={{ width: IMG_W, height: IMG_H }}
+      >
+        <div className="rt-bw absolute inset-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={`${basePath}/station/case-station.jpg`}
+            alt="A desert gas station called Case Station"
+            width={IMG_W}
+            height={IMG_H}
+            className="absolute inset-0 h-full w-full select-none"
+            draggable={false}
+          />
+          <div
+            className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#8a8a8a] to-transparent"
+            aria-hidden
+          />
+        </div>
 
-          {/* Each pump is a case study: its display hangs above the pump */}
-          {stops.map((st, i) => {
-            const pump = PUMPS[i];
-            return (
-              <Link
-                key={st.slug}
-                href={`/projects/${st.slug}`}
-                ref={(el) => {
-                  cardsRef.current[i] = el;
-                }}
-                data-state="ahead"
-                data-cursor="view"
-                className="cs-pump absolute block border-2 border-ink bg-paper"
-                style={{ left: pump.x + pump.shift - CARD_W / 2, bottom: IMG_H - pump.top + 10, width: CARD_W }}
-                aria-label={`Pump ${i + 1}: ${st.title} case study`}
-              >
-                <span className="flex items-center justify-between bg-ink px-1.5 py-0.5 text-paper">
-                  <span className="flux-label text-[11px] leading-none">{`Pump ${String(i + 1).padStart(2, "0")}`}</span>
-                  <span className="text-[9px]">{st.year}</span>
-                </span>
+        {/* Case studies shown right on the pumps */}
+        {stops.map((st, i) => {
+          const p = PUMPS[i];
+          const scale = p.w / SCREEN_BASE_W;
+          return (
+            <Link
+              key={st.slug}
+              href={`/projects/${st.slug}`}
+              ref={(el) => {
+                pumpsRef.current[i] = el;
+              }}
+              data-state="idle"
+              data-cursor="view"
+              className="cs-machine absolute left-0 top-0 flex origin-top-left flex-col justify-between"
+              style={{
+                width: SCREEN_BASE_W,
+                height: p.h / scale,
+                transform: `translate(${p.x}px, ${p.y}px) scale(${scale})`,
+              }}
+              aria-label={`Pump ${i + 1}: ${st.title} case study`}
+            >
+              {/* the pump's screen */}
+              <span className="cs-screen relative block overflow-hidden rounded-[14px] border-[10px] border-[#1d1d1d] bg-ink shadow-[0_0_0_4px_#cfcfca]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={st.shot}
                   alt=""
                   loading="lazy"
-                  className="rt-shot block aspect-[16/10] w-full border-b-2 border-ink object-cover object-top"
+                  className="rt-shot block aspect-[5/6] w-full object-cover object-top"
                 />
-                <span className="block px-1.5 py-1 text-[11px] font-bold leading-tight">{st.title}</span>
-                <span className="cs-cta flex items-center justify-between bg-ink px-1.5 py-1 text-[10px] font-medium text-paper">
+                <span
+                  className="cs-scan pointer-events-none absolute inset-0"
+                  aria-hidden
+                />
+              </span>
+              {/* a label on the pump's body */}
+              <span className="cs-label block rounded-[10px] border-[4px] border-ink bg-paper p-3">
+                <span className="flex items-center justify-between">
+                  <span className="flux-label text-[22px] leading-none">{`Pump ${String(i + 1).padStart(2, "0")}`}</span>
+                  <span className="text-[16px]">{st.year}</span>
+                </span>
+                <span className="mt-2 block text-[24px] font-bold leading-tight">
+                  {st.title}
+                </span>
+                <span className="cs-cta mt-3 flex items-center justify-between bg-ink px-3 py-2 text-[18px] font-medium text-paper">
                   View case study <span aria-hidden>→</span>
                 </span>
-                {/* hose from the display down to the pump */}
-                <span className="absolute left-1/2 top-full h-2.5 w-0.5 -translate-x-1/2 bg-ink" aria-hidden />
-              </Link>
-            );
-          })}
+              </span>
+            </Link>
+          );
+        })}
 
-          {/* Sign on top of the canopy: every case study */}
-          <Link
-            ref={allRef}
-            href="/projects"
-            data-state="ahead"
-            className="cs-all absolute flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap border-2 border-ink bg-paper px-2.5 py-1 text-[14px] font-bold"
-            style={{ left: 980, top: 296 }}
-          >
-            All {total} case studies <span aria-hidden>→</span>
-          </Link>
+        {/* The plate under the big sign: every case study */}
+        <Link
+          ref={allRef}
+          href="/projects"
+          data-state="idle"
+          className="cs-all absolute left-0 top-0 flex origin-top-left items-center justify-center border-[6px] border-ink bg-paper text-center font-bold leading-tight"
+          style={{
+            width: ALL_SIGN.w * 4,
+            height: ALL_SIGN.h * 4,
+            transform: `translate(${ALL_SIGN.x}px, ${ALL_SIGN.y}px) scale(0.25)`,
+            fontSize: 44,
+          }}
+        >
+          All {total} case studies →
+        </Link>
 
-          {/* The van, cut out of the photo so it can drive along the forecourt */}
-          <div
-            ref={vanRef}
-            className="absolute left-0 top-0"
-            style={{ width: VAN_W, height: VAN_H, zIndex: 20 }}
-          >
-            <span
-              className="absolute -bottom-1 left-[6%] h-5 w-[92%] rounded-[50%] bg-black/45 blur-[6px]"
-              aria-hidden
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`${basePath}/station/van.png`}
-              alt=""
-              width={VAN_W}
-              height={VAN_H}
-              className="rt-van relative select-none"
-              draggable={false}
-            />
-          </div>
+        {/* The van, cut out of the photo so it can drive in and park */}
+        <div
+          ref={vanRef}
+          className="absolute left-0 top-0 origin-top-left"
+          style={{ width: VAN.w, height: VAN.h, zIndex: 20 }}
+        >
+          <span
+            className="absolute -bottom-0.5 left-[4%] h-3 w-[92%] rounded-[50%] bg-black/50 blur-[4px]"
+            aria-hidden
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={`${basePath}/station/van.png`}
+            alt=""
+            width={VAN.w}
+            height={VAN.h}
+            className="rt-van relative select-none"
+            draggable={false}
+          />
         </div>
+      </div>
 
-        {/* Heading and progress */}
-        <div className="vs-head pointer-events-none absolute inset-x-0 top-0 z-30 pt-24 text-center md:pt-28">
+      {/* Heading and progress */}
+      <div className="vs-head pointer-events-none absolute inset-x-0 top-0 z-30 pt-24 text-center md:pt-28">
+        <div ref={headRef}>
           <p className="eyebrow">Next stop</p>
-          <h2 id="case-station-title" className="heading mx-auto mt-2 max-w-2xl px-4 text-3xl md:text-5xl">
+          <h2
+            id="case-station-title"
+            className="heading mx-auto mt-2 max-w-2xl px-4 text-3xl md:text-5xl"
+          >
             Case station: fill up on case studies
           </h2>
           <div className="mx-auto mt-4 flex w-56 items-center gap-3">
@@ -267,11 +346,15 @@ export function CaseStation({
               Pump 01
             </span>
             <span className="relative h-0.5 flex-1 bg-ink/20">
-              <span ref={barRef} className="absolute inset-0 origin-left scale-x-0 bg-ink" />
+              <span
+                ref={barRef}
+                className="absolute inset-0 origin-left scale-x-0 bg-ink"
+              />
             </span>
             <span className="flux-label text-base leading-none">{`Pump ${String(stops.length).padStart(2, "0")}`}</span>
           </div>
         </div>
+      </div>
     </div>
   );
 }

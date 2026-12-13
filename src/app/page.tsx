@@ -38,7 +38,7 @@ export default function Home() {
 
       <WorkedWith />
 
-      {/* The van's story in one section: a road of UI-shot billboards, then the Case station */}
+      {/* The van's story in one section: a road of UI-shot billboards, then the Case station's pumps */}
       <VanStory
         shots={projects.slice(0, 6).map((p) => ({
           slug: p.slug,
@@ -48,7 +48,7 @@ export default function Home() {
           services: p.services,
           shot: src(p.images.banner1),
         }))}
-        cases={projects.slice(0, 5).map((p) => ({
+        cases={projects.slice(0, 3).map((p) => ({
           slug: p.slug,
           title: p.title,
           year: p.year,

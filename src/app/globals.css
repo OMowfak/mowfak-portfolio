@@ -242,46 +242,60 @@
   background: var(--color-ink);
   color: var(--color-paper);
 }
-/* Case station: each pump's display is a case study; it lights up when the van pulls in */
-.cs-pump,
+/* Case station: each case study lives on a pump; its screen powers on when the camera arrives */
+.cs-machine,
 .cs-all {
   opacity: var(--cs-ui, 1);
 }
-.cs-pump {
+.cs-machine {
   z-index: 10;
-  transform-origin: 50% 100%;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  transition: box-shadow 0.3s ease;
 }
-.cs-pump .cs-cta {
-  display: none;
+/* the label on the pump's body slides up once the camera is there */
+.cs-machine .cs-label {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.35s ease 0.2s, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
 }
-.cs-pump[data-state="here"],
-.cs-pump:hover,
-.cs-pump:focus-visible {
-  z-index: 15;
-  transform: scale(1.35);
-  box-shadow: 4px 4px 0 0 var(--color-ink);
+.cs-machine[data-state="here"] .cs-label,
+.cs-machine:hover .cs-label,
+.cs-machine:focus-visible .cs-label {
+  opacity: 1;
+  transform: none;
 }
-.cs-stage[data-small="true"] .cs-pump[data-state="here"] {
-  transform: scale(2.3);
-}
-.cs-pump[data-state="here"] .rt-shot,
-.cs-pump:hover .rt-shot {
+.cs-machine[data-state="here"] .rt-shot,
+.cs-machine:hover .rt-shot {
   filter: none;
 }
-.cs-pump[data-state="here"] .cs-cta,
-.cs-pump:hover .cs-cta,
-.cs-pump:focus-visible .cs-cta {
-  display: flex;
+.cs-machine[data-state="here"] .rt-shot {
+  animation: cs-power-on 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes cs-power-on {
+  0% {
+    transform: scaleY(0.02);
+    filter: grayscale(1) brightness(3);
+  }
+  45% {
+    transform: scaleY(1);
+    filter: grayscale(0.6) brightness(1.6);
+  }
+  100% {
+    transform: none;
+    filter: none;
+  }
+}
+/* faint scanlines over the pump screens */
+.cs-scan {
+  background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.12) 0 2px, transparent 2px 5px);
+  mix-blend-mode: multiply;
 }
 .cs-all {
-  transition: background-color 0.3s ease, color 0.3s ease, scale 0.3s ease;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 .cs-all[data-state="here"],
 .cs-all:hover {
   background: var(--color-ink);
   color: var(--color-paper);
-  scale: 1.15;
 }
 /* Project journey: cards wake up as the van reaches their station */
 .station .station-card {

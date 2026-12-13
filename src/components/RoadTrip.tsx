@@ -43,14 +43,14 @@ const BOARD_BASE_W = 300; // billboard width in CSS px before scaling
 
 /*
  * The Case station waits on the right of the road after the last billboard. Its sprite is cut
- * from the gas-station photo (x 480–1344, y 326–706), so the story can zoom straight into it.
+ * from the gas-station photo (x 300–1344, y 218–668), so the story can zoom straight into it.
  */
-export const STATION_CROP = { x: 480, y: 326, w: 864, h: 380 };
+export const STATION_CROP = { x: 300, y: 218, w: 1044, h: 450 };
 const STATION_GAP = 2.4; // road distance from the last billboard to the station
-const STATION_LAT = 3.0;
-const STATION_WORLD_W = 2.6;
+const STATION_LAT = 2.3;
+const STATION_WORLD_W = 2.8;
 const STATION_STOP = 0.2; // the van stops this far before the station
-const STATION_BASE = 0.93; // the forecourt's front edge, as a share of the sprite height
+const STATION_BASE = 0.96; // the forecourt's front edge, as a share of the sprite height
 const DASH_P = 0.55; // centre-line dash period
 const DASH_L = 0.24; // dash length
 const POST_P = 1.1; // reflector post spacing
@@ -353,7 +353,7 @@ export function RoadTrip({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             ref={stationRef}
-            src={`${basePath}/station/station-sprite.png`}
+            src={`${basePath}/station/station-sprite.webp`}
             alt=""
             width={STATION_CROP.w}
             height={STATION_CROP.h}
