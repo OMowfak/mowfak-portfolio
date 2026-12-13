@@ -2,10 +2,11 @@
 
 import { useEffect, useRef } from "react";
 import { CaseStation, caseStationPlan, type CaseStop } from "./CaseStation";
-import { RoadTrip, roadTripPlan, STATION_CROP, type RoadStop } from "./RoadTrip";
+import { RoadTrip, roadTripPlan, type RoadStop } from "./RoadTrip";
 
-/** Screens of scrolling spent zooming from the road into the gas station. */
-const HANDOVER = 1.3;
+/** Screens of scrolling spent turning off the road and into the gas station. */
+const HANDOVER = 2.2;
+const TURN = 0.6; // share of the handover spent turning towards the station
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
 /**
@@ -42,49 +43,61 @@ export function VanStory({
     let raf = 0;
     const update = () => {
       raf = 0;
-      const screens = -section.getBoundingClientRect().top / window.innerHeight;
+      const W = section.clientWidth;
+      const H = window.innerHeight;
+      const screens = -section.getBoundingClientRect().top / H;
       const t = clamp((screens - road) / HANDOVER);
-      // Zoom over the first 80%, so both pictures line up exactly before the cross-fade ends.
-      const e = ease(clamp(t / 0.8));
+      const turn = ease(clamp(t / TURN)); // camera and van swing right, towards the station
+      const enter = ease(clamp((t - TURN) / (1 - TURN))); // then roll in through the entrance
+      const vanWrap = roadEl.querySelector<HTMLElement>(".rt-van-wrap");
 
-      // Zoom the road scene so the station on the roadside grows into the full station photo.
       roadEl.style.transform = "none";
-      let k = 1;
-      let tx = 0;
-      let ty = 0;
-      if (e > 0) {
+      if (vanWrap) vanWrap.style.transform = "none";
+      let transform = "none";
+      let vanTransform = "none";
+      if (t > 0) {
         const sprite = roadEl.querySelector<HTMLElement>(".rt-station");
-        const stage = stationEl.querySelector<HTMLElement>(".cs-stage");
-        if (sprite && stage) {
-          const r = sprite.getBoundingClientRect();
+        const stage = roadEl.querySelector<HTMLElement>(".rt-stage");
+        if (sprite && stage && vanWrap) {
           const st = stage.getBoundingClientRect();
-          const s2 = st.width / 1344;
-          const targetLeft = st.left + STATION_CROP.x * s2;
-          const targetTop = st.top + STATION_CROP.y * s2;
-          const K = (STATION_CROP.w * s2) / Math.max(1, r.width);
-          k = 1 + (K - 1) * e;
-          tx = (targetLeft - r.left * K) * e;
-          ty = (targetTop - r.top * K) * e;
+          const sp = sprite.getBoundingClientRect();
+          const vr = vanWrap.getBoundingClientRect();
+          const kStage = st.width / 1344;
+          // Pan so the station (its canopy, right of the sign) ends up centred, zooming in just
+          // enough that the photo always covers the screen, then push in through the entrance.
+          const pan = Math.max(0, sp.left + sp.width * 0.62 - W / 2);
+          // (the road scene clips its photo at the screen edge, so the zoom alone must cover the pan)
+          const kTurn = Math.max(1, (W / 2 + pan) / (W / 2)) * 1.02;
+          const k = (1 + (kTurn - 1) * turn) * (1 + 0.18 * enter);
+          // Zoom around the van's wheels, so the road stays in view on tall phone screens too.
+          const cy = vr.bottom;
+          transform = `translate(${-pan * turn}px, 0px) translate(${W / 2}px, ${cy}px) scale(${k}) translate(${-W / 2}px, ${-cy}px)`;
+
+          // The van stays in front of the camera while it steers right: it swings out, yaws and
+          // leans into the turn, then straightens as the camera catches up.
+          const swing = Math.sin(Math.PI * turn);
+          const vanCx = vr.left + vr.width / 2;
+          // It keeps its wheels on the ground (moves with the zoom) but drives away a little.
+          const s = 1 / k ** 0.55;
+          const wantX = W / 2 + 46 * swing;
+          const dxScreen = (wantX + pan * turn - W / 2) / k + W / 2 - vanCx;
+          vanTransform = `translate(${dxScreen / kStage}px, 0px) perspective(700px) rotateY(${-34 * swing}deg) rotate(${1.6 * swing}deg) scale(${s})`;
         }
       }
-      roadEl.style.transform = `translate(${tx}px, ${ty}px) scale(${k})`;
-      // Soften the road picture's edges while zooming, so it melts into the station underneath.
-      const edge = e > 0 ? "linear-gradient(to right, #000 calc(100% - 90px), transparent)" : "none";
-      roadEl.style.maskImage = edge;
-      roadEl.style.webkitMaskImage = edge;
+      roadEl.style.transform = transform;
+      if (vanWrap) vanWrap.style.transform = vanTransform;
 
-      // The station sits underneath (so the zoom never shows an empty edge); the road fades
-      // away only at the end, when both pictures line up.
-      const f = clamp((t - 0.75) / 0.25);
+      // The station picture waits underneath; the road fades away once the van is at the entrance.
+      const f = clamp((t - 0.8) / 0.2);
       roadEl.style.opacity = String(1 - f);
+      roadEl.style.filter = f > 0 ? `blur(${(6 * f).toFixed(2)}px)` : "none";
       roadEl.style.visibility = f >= 1 ? "hidden" : "visible";
-      stationEl.style.opacity = t > 0 ? "1" : "0";
-      stationEl.style.visibility = t > 0 ? "visible" : "hidden";
-      // The pumps' displays and the sign appear with the station, not during the zoom.
+      stationEl.style.transform = `scale(${1.07 - 0.07 * f})`;
+      stationEl.style.opacity = t > TURN ? "1" : "0";
+      stationEl.style.visibility = t > TURN ? "visible" : "hidden";
       stationEl.style.setProperty("--cs-ui", String(f));
-      // Headings: the road's leaves as the zoom starts, the station's arrives as it ends.
-      if (roadHead) roadHead.style.opacity = String(clamp(1 - t * 4) / Math.max(0.001, 1 - f));
-      if (stationHead) stationHead.style.opacity = String(clamp((t - 0.8) * 5));
+      if (roadHead) roadHead.style.opacity = String(clamp(1 - t * 5) / Math.max(0.001, 1 - f));
+      if (stationHead) stationHead.style.opacity = String(clamp((t - 0.85) / 0.15));
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);

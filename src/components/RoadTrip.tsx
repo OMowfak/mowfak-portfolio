@@ -276,7 +276,7 @@ export function RoadTrip({
         {/* Stage in photo pixels */}
         <div
           ref={stageRef}
-          className="absolute left-0 top-0 origin-top-left"
+          className="rt-stage absolute left-0 top-0 origin-top-left"
           style={{ width: IMG_W, height: IMG_H }}
         >
           {/* Photo and road markings in black and white */}
@@ -362,17 +362,21 @@ export function RoadTrip({
             draggable={false}
           />
 
-          {/* The van, on its own layer so it can bounce along */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={`${basePath}/road/van.png`}
-            alt=""
-            width={185}
-            height={186}
-            className="rt-van absolute select-none"
-            style={{ left: 576, top: 478, zIndex: 950 }}
-            draggable={false}
-          />
+          {/* The van, on its own layer so it can bounce along (and turn into the station) */}
+          <div
+            className="rt-van-wrap absolute"
+            style={{ left: 576, top: 478, width: 185, height: 186, zIndex: 950, transformOrigin: "50% 100%" }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`${basePath}/road/van.png`}
+              alt=""
+              width={185}
+              height={186}
+              className="rt-van relative select-none"
+              draggable={false}
+            />
+          </div>
         </div>
 
         {/* Heading and progress */}

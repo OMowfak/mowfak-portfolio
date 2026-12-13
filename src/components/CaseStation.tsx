@@ -25,6 +25,7 @@ const PUMPS = [
   { x: 1004, y: 510, w: 26, h: 82 },
 ];
 const VAN = { x: 734, y: 497, w: 171, h: 153 }; // parked spot (top-left and size)
+const VAN_START = { scale: 1.27, bottom: 690 }; // at the entrance, matching the van at the end of the turn
 const ALL_SIGN = { x: 323, y: 353, w: 120, h: 46 }; // the small plate under the big sign
 const SCREEN_BASE_W = 220; // pump overlay width in CSS px before scaling to the pump
 
@@ -158,11 +159,11 @@ export function CaseStation({
           clamp(1 - (view.zoom - 1) / 0.5),
         );
 
-      // The van drives away from the camera into its parking spot.
+      // The van comes through the entrance (where the road scene left it) and parks.
       const a = ease(arrive);
-      const vs = 2.1 - 1.1 * a;
-      const bottom = 905 + (VAN.y + VAN.h - 905) * a;
-      const vx = 790 + (VAN.x + VAN.w / 2 - 790) * a;
+      const vs = VAN_START.scale + (1 - VAN_START.scale) * a;
+      const bottom = VAN_START.bottom + (VAN.y + VAN.h - VAN_START.bottom) * a;
+      const vx = overview.cx + (VAN.x + VAN.w / 2 - overview.cx) * a;
       van.style.transform = `translate(${vx - (VAN.w * vs) / 2}px, ${bottom - VAN.h * vs}px) scale(${vs})`;
 
       pumpEls.forEach((el, i) => {
