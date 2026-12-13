@@ -190,6 +190,7 @@
 }
 /* Road trip: van on the desert road; stations colour in and become clickable when it arrives */
 .rt-van {
+  filter: grayscale(1);
   animation: rt-bob 0.5s ease-in-out infinite alternate;
 }
 @keyframes rt-bob {

@@ -239,7 +239,7 @@ export function RoadTrip({ stops }: { stops: RoadStop[] }) {
           className="absolute left-0 top-0 origin-top-left"
           style={{ width: IMG_W, height: IMG_H }}
         >
-          {/* Photo and road markings in black and white; only the van keeps its colour */}
+          {/* Photo and road markings in black and white */}
           <div className="rt-bw absolute inset-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
