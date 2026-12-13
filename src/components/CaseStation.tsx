@@ -244,7 +244,7 @@ export function CaseStation({
   return (
     <div
       ref={rootRef}
-      className="case-station absolute inset-0 overflow-hidden bg-[#8a8a8a]"
+      className="case-station absolute inset-0 overflow-hidden bg-ink"
     >
       <div
         ref={stageRef}
@@ -262,7 +262,7 @@ export function CaseStation({
             draggable={false}
           />
           <div
-            className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#8a8a8a] to-transparent"
+            className="absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-ink to-transparent"
             aria-hidden
           />
         </div>
@@ -358,8 +358,10 @@ export function CaseStation({
       </div>
 
       {/* Heading and progress */}
-      <div className="vs-head pointer-events-none absolute inset-x-0 top-0 z-30 pt-24 text-center md:pt-28">
+      <div className="vs-head pointer-events-none absolute inset-x-0 top-0 z-30 pt-24 text-center text-paper md:pt-28">
         <div ref={headRef}>
+          {/* Dark band so the white heading reads over the sky */}
+          <div className="absolute inset-x-0 top-0 -z-10 h-[52svh] bg-gradient-to-b from-ink via-ink/70 to-transparent" aria-hidden />
           <p className="eyebrow">Next stop</p>
           <h2
             id="case-station-title"
@@ -371,10 +373,10 @@ export function CaseStation({
             <span ref={countRef} className="flux-label text-base leading-none">
               Pump 01
             </span>
-            <span className="relative h-0.5 flex-1 bg-ink/20">
+            <span className="relative h-0.5 flex-1 bg-paper/25">
               <span
                 ref={barRef}
-                className="absolute inset-0 origin-left scale-x-0 bg-ink"
+                className="absolute inset-0 origin-left scale-x-0 bg-paper"
               />
             </span>
             <span className="flux-label text-base leading-none">{`Pump ${String(stops.length).padStart(2, "0")}`}</span>

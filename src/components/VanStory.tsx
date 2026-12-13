@@ -119,7 +119,7 @@ export function VanStory({
       style={{ height: `${height}svh` }}
       aria-label="The van's road trip: UI shots, then case studies"
     >
-      <div className="sticky top-0 h-[100svh] overflow-hidden bg-[#8f8f8f]">
+      <div className="sticky top-0 h-[100svh] overflow-hidden bg-ink">
         <div ref={stationRef} className="invisible absolute inset-0 opacity-0">
           <CaseStation stops={cases} total={totalCases} sectionRef={sectionRef} offset={stationStart} />
         </div>

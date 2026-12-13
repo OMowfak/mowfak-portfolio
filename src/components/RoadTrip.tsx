@@ -271,7 +271,7 @@ export function RoadTrip({
   }, [stops, sectionRef, offset]);
 
   return (
-    <div ref={rootRef} className="road-trip absolute inset-0 overflow-hidden bg-[#8f8f8f]">
+    <div ref={rootRef} className="road-trip absolute inset-0 overflow-hidden bg-ink">
 
         {/* Stage in photo pixels */}
         <div
@@ -291,7 +291,7 @@ export function RoadTrip({
               draggable={false}
             />
             {/* Blend the top edge of the photo into the plain sky above it */}
-            <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#8f8f8f] to-transparent" aria-hidden />
+            <div className="absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-ink to-transparent" aria-hidden />
             <svg className="pointer-events-none absolute inset-0" width={IMG_W} height={IMG_H} aria-hidden>
               <g ref={postRef} />
               {/* Solid half of the double centre line */}
@@ -380,7 +380,9 @@ export function RoadTrip({
         </div>
 
         {/* Heading and progress */}
-        <div className="vs-head pointer-events-none absolute inset-x-0 top-0 z-[1100] pt-24 text-center md:pt-28">
+        <div className="vs-head pointer-events-none absolute inset-x-0 top-0 z-[1100] pt-24 text-center text-paper md:pt-28">
+          {/* Dark band so the white heading reads over the sky */}
+          <div className="absolute inset-x-0 top-0 -z-10 h-[52svh] bg-gradient-to-b from-ink via-ink/70 to-transparent" aria-hidden />
           <p className="eyebrow">Road trip</p>
           <h2 id="road-trip-title" className="heading mx-auto mt-2 max-w-2xl px-4 text-3xl md:text-5xl">
             A gallery of shots from the road
@@ -389,8 +391,8 @@ export function RoadTrip({
             <span ref={countRef} className="flux-label text-base leading-none">
               St.01
             </span>
-            <span className="relative h-0.5 flex-1 bg-ink/20">
-              <span ref={barRef} className="absolute inset-0 origin-left scale-x-0 bg-ink" />
+            <span className="relative h-0.5 flex-1 bg-paper/25">
+              <span ref={barRef} className="absolute inset-0 origin-left scale-x-0 bg-paper" />
             </span>
             <span className="flux-label text-base leading-none">{`St.${String(stops.length).padStart(2, "0")}`}</span>
           </div>
