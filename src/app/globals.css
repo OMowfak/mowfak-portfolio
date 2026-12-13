@@ -211,17 +211,38 @@
   background: var(--color-ink);
   color: var(--color-paper);
 }
-/* The station's call to action appears on the billboard once the van has arrived */
-.rt-board .rt-cta {
+.rt-card {
+  top: calc(env(safe-area-inset-top) + 15rem);
+  left: calc(50% - min(46vw, 220px));
   opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  visibility: hidden;
+  transform: translateY(24px) scale(0.92);
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.45s;
 }
-.rt-board[data-state="here"] .rt-cta,
-.rt-board:hover .rt-cta,
-.rt-board:focus-visible .rt-cta {
+@media (min-width: 900px) {
+  .rt-card {
+    top: 26svh;
+  }
+  .rt-card[data-side="left"] {
+    left: 4vw;
+    transform-origin: 30% 100%;
+  }
+  .rt-card[data-side="right"] {
+    left: auto;
+    right: 4vw;
+    transform-origin: 70% 100%;
+  }
+}
+.rt-card[data-open="true"] {
   opacity: 1;
+  visibility: visible;
   transform: none;
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+}
+@media (max-width: 899px) {
+  .rt-card .text-muted {
+    display: none;
+  }
 }
 /* Project journey: cards wake up as the van reaches their station */
 .station .station-card {

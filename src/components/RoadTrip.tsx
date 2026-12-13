@@ -25,9 +25,7 @@ export type RoadStop = {
  *   The van is at depth Z = 1 (its wheels touch y ≈ 660).
  */
 const IMG_W = 1344;
-const IMG_H = 876; // the 756px photo plus 120px of road extended towards the camera
-const PHOTO_H = 756;
-const RAISE = 0.1; // lift the scene by 10% of the screen height so more road shows
+const IMG_H = 756;
 const VP_X = 672;
 const VP_Y = 606;
 const K_Y = 54;
@@ -45,7 +43,7 @@ const BOARD_BASE_W = 300; // billboard width in CSS px before scaling
 const DASH_P = 0.55; // centre-line dash period
 const DASH_L = 0.24; // dash length
 const POST_P = 1.1; // reflector post spacing
-const Z_NEAR = 0.2;
+const Z_NEAR = 0.3;
 const Z_FAR = 7;
 
 export function RoadTrip({ stops }: { stops: RoadStop[] }) {
@@ -54,6 +52,7 @@ export function RoadTrip({ stops }: { stops: RoadStop[] }) {
   const dashRef = useRef<SVGGElement>(null);
   const postRef = useRef<SVGGElement>(null);
   const boardsRef = useRef<(HTMLAnchorElement | null)[]>([]);
+  const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
   const countRef = useRef<HTMLSpanElement>(null);
   const barRef = useRef<HTMLSpanElement>(null);
 
@@ -120,6 +119,7 @@ export function RoadTrip({ stops }: { stops: RoadStop[] }) {
     };
 
     const boards = boardsRef.current;
+    const cards = cardsRef.current;
     let boardH = 0;
 
     // Fit the 1344×756 stage to the screen: cover on wide screens; on tall screens show more
@@ -127,9 +127,9 @@ export function RoadTrip({ stops }: { stops: RoadStop[] }) {
     const fit = () => {
       const W = section.clientWidth;
       const H = window.innerHeight;
-      const sc = Math.max(W / IMG_W, Math.min(H / PHOTO_H, W / (IMG_W * 0.62)));
+      const sc = Math.max(W / IMG_W, Math.min(H / IMG_H, W / (IMG_W * 0.62)));
       const x = (W - IMG_W * sc) / 2;
-      const y = H - PHOTO_H * sc - Math.min(RAISE * H, (IMG_H - PHOTO_H) * sc);
+      const y = H - IMG_H * sc;
       stage.style.transform = `translate(${x}px, ${y}px) scale(${sc})`;
       boardH = boards[0]?.offsetHeight ?? 0;
     };
@@ -137,6 +137,7 @@ export function RoadTrip({ stops }: { stops: RoadStop[] }) {
     let cur = 0;
     let target = 0;
     let raf = 0;
+    let active = -2;
 
     const draw = () => {
       const d = cur;
@@ -173,6 +174,7 @@ export function RoadTrip({ stops }: { stops: RoadStop[] }) {
       }
 
       // Billboards: shrink into the distance, grow and slide out as we pass them.
+      let here = -1;
       stopAt.forEach((sd, i) => {
         const el = boards[i];
         if (!el) return;
@@ -189,9 +191,14 @@ export function RoadTrip({ stops }: { stops: RoadStop[] }) {
         el.style.zIndex = String(Math.round(1000 - z * 100));
         el.style.opacity = String(Math.min(1, (Z_FAR - z) / 1.5));
         const arrived = Math.abs(d - sd) < 0.12;
+        if (arrived) here = i;
         el.dataset.state = arrived ? "here" : d > sd ? "passed" : "ahead";
       });
 
+      if (here !== active) {
+        active = here;
+        cards.forEach((c, i) => c && (c.dataset.open = i === here ? "true" : "false"));
+      }
       const reached = stopAt.filter((sd) => d >= sd - 0.12).length;
       if (countRef.current) countRef.current.textContent = `St.${String(Math.max(1, reached)).padStart(2, "0")}`;
       if (barRef.current) barRef.current.style.transform = `scaleX(${Math.min(1, d / END)})`;
@@ -258,8 +265,8 @@ export function RoadTrip({ stops }: { stops: RoadStop[] }) {
             <polygon
               fill="#E9B53C"
               points={[
-                project(-0.041, Z_NEAR),
-                project(-0.019, Z_NEAR),
+                project(-0.041, 0.3),
+                project(-0.019, 0.3),
                 project(-0.019, 1.02),
                 project(-0.041, 1.02),
               ]
@@ -285,7 +292,7 @@ export function RoadTrip({ stops }: { stops: RoadStop[] }) {
               <span className="rt-sign flux-label mx-auto mb-2 block w-fit border-[3px] border-ink bg-paper px-3 py-1 text-2xl leading-none">
                 {`St.${String(i + 1).padStart(2, "0")}`}
               </span>
-              <span className="rt-frame relative block border-[3px] border-ink bg-paper p-2">
+              <span className="rt-frame block border-[3px] border-ink bg-paper p-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={st.shot}
@@ -294,11 +301,6 @@ export function RoadTrip({ stops }: { stops: RoadStop[] }) {
                   className="block aspect-[16/10] w-full border border-ink object-cover object-top"
                 />
                 <span className="block truncate px-1 pt-2 text-lg font-bold leading-tight">{st.title}</span>
-                <span className="rt-cta absolute inset-x-2 top-2 flex aspect-[16/10] items-end">
-                  <span className="flex w-full items-center justify-between bg-ink px-3 py-2 text-base font-medium text-paper">
-                    View case study <span aria-hidden>→</span>
-                  </span>
-                </span>
               </span>
               <span className="relative mx-auto block h-[120px] w-[70%]" aria-hidden>
                 <span className="absolute left-0 top-0 h-full w-2 bg-ink" />
@@ -337,6 +339,48 @@ export function RoadTrip({ stops }: { stops: RoadStop[] }) {
           </div>
         </div>
 
+        {/* Case-study cards: open when the van reaches a station */}
+        {stops.map((st, i) => (
+          <div
+            key={st.slug}
+            ref={(el) => {
+              cardsRef.current[i] = el;
+            }}
+            data-open="false"
+            data-side={i % 2 === 0 ? "left" : "right"}
+            className="rt-card absolute z-[1200] w-[min(92vw,440px)]"
+          >
+            <Link
+              href={`/projects/${st.slug}`}
+              data-cursor="view"
+              className="group block border-[3px] border-ink bg-paper shadow-[8px_8px_0_0_var(--color-ink)]"
+            >
+              <span className="flex items-center justify-between border-b-[3px] border-ink bg-ink px-3 py-1.5 text-paper">
+                <span className="flux-label text-base leading-none">{`St.${String(i + 1).padStart(2, "0")}`}</span>
+                <span className="text-xs">{st.year}</span>
+              </span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={st.shot}
+                alt={`${st.title} UI`}
+                loading="lazy"
+                className="block aspect-[16/9] max-h-[30svh] w-full border-b-[3px] border-ink object-cover object-top"
+              />
+              <span className="block p-4">
+                <span className="block text-xl font-bold leading-tight md:text-2xl">{st.title}</span>
+                <span className="mt-1 block text-sm leading-snug text-muted">{st.subtitle}</span>
+                <span className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                  {st.services.slice(0, 3).map((sv) => (
+                    <span key={sv}>{sv}</span>
+                  ))}
+                </span>
+                <span className="mt-4 inline-flex items-center gap-2 bg-ink px-3 py-2 text-sm font-medium text-paper transition-[gap] group-hover:gap-3">
+                  View case study <span aria-hidden>→</span>
+                </span>
+              </span>
+            </Link>
+          </div>
+        ))}
       </div>
     </section>
   );
