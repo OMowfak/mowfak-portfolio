@@ -40,6 +40,17 @@ const FIRST = 1.9; // distance from the start to the first station
 const SIDE_LAT = 1.75; // billboards stand this far from the centre line
 const BOARD_WORLD_W = 0.95; // billboard width in road half-widths
 const BOARD_BASE_W = 300; // billboard width in CSS px before scaling
+
+/*
+ * The Case station waits on the right of the road after the last billboard. Its sprite is cut
+ * from the gas-station photo (x 480–1344, y 326–706), so the story can zoom straight into it.
+ */
+export const STATION_CROP = { x: 480, y: 326, w: 864, h: 380 };
+const STATION_GAP = 2.4; // road distance from the last billboard to the station
+const STATION_LAT = 3.0;
+const STATION_WORLD_W = 2.6;
+const STATION_STOP = 0.2; // the van stops this far before the station
+const STATION_BASE = 0.93; // the forecourt's front edge, as a share of the sprite height
 const DASH_P = 0.55; // centre-line dash period
 const DASH_L = 0.24; // dash length
 const POST_P = 1.1; // reflector post spacing
@@ -52,7 +63,8 @@ const DWELL = 0.75; // screens of scrolling spent parked at a station
 /** Scroll → distance keyframes: drive, then pause a little at every station. */
 export function roadTripPlan(count: number) {
   const stopAt = Array.from({ length: count }, (_, i) => FIRST + i * GAP);
-  const END = stopAt[stopAt.length - 1] + 1.2;
+  const STATION_AT = stopAt[stopAt.length - 1] + STATION_GAP;
+  const END = STATION_AT - STATION_STOP;
   const keys: { s: number; d: number }[] = [{ s: 0, d: 0 }];
   let s = 0;
   let at = 0;
@@ -65,7 +77,7 @@ export function roadTripPlan(count: number) {
   }
   s += (END - at) * DRIVE;
   keys.push({ s, d: END });
-  return { stopAt, END, keys, screens: s };
+  return { stopAt, END, STATION_AT, keys, screens: s };
 }
 
 /** Scene 1 of the van story: the open road. Driven by the scroll position of `sectionRef`, starting `offset` screens in. */
@@ -79,6 +91,7 @@ export function RoadTrip({
   offset: number;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const stationRef = useRef<HTMLImageElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const dashRef = useRef<SVGGElement>(null);
   const postRef = useRef<SVGGElement>(null);
@@ -96,7 +109,8 @@ export function RoadTrip({
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const NS = "http://www.w3.org/2000/svg";
 
-    const { stopAt, END, keys } = roadTripPlan(stops.length);
+    const { stopAt, END, STATION_AT, keys } = roadTripPlan(stops.length);
+    const station = stationRef.current;
     const left = (i: number) => i % 2 === 0;
 
     const distFor = (screens: number) => {
@@ -184,6 +198,20 @@ export function RoadTrip({
       }
 
       // Billboards: shrink into the distance, grow and slide out as we pass them.
+      // The gas station on the right, growing as the van drives up to it.
+      if (station) {
+        const z = 1 + STATION_AT - d;
+        if (z > Z_FAR + 3) station.style.visibility = "hidden";
+        else {
+          const g = project(STATION_LAT, z);
+          const scale = (K_X * STATION_WORLD_W) / z / STATION_CROP.w;
+          station.style.visibility = "visible";
+          station.style.opacity = String(Math.min(1, (Z_FAR + 3 - z) / 2));
+          station.style.zIndex = String(Math.round(1000 - z * 100));
+          station.style.transform = `translate(${g.x - (STATION_CROP.w / 2) * scale}px, ${g.y - STATION_CROP.h * STATION_BASE * scale}px) scale(${scale})`;
+        }
+      }
+
       stopAt.forEach((sd, i) => {
         const el = boards[i];
         if (!el) return;
@@ -320,6 +348,19 @@ export function RoadTrip({
               </span>
             </Link>
           ))}
+
+          {/* The Case station, waiting further down the road */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            ref={stationRef}
+            src={`${basePath}/station/station-sprite.png`}
+            alt=""
+            width={STATION_CROP.w}
+            height={STATION_CROP.h}
+            className="rt-station pointer-events-none absolute left-0 top-0 max-w-none origin-top-left select-none grayscale"
+            style={{ visibility: "hidden" }}
+            draggable={false}
+          />
 
           {/* The van, on its own layer so it can bounce along */}
           {/* eslint-disable-next-line @next/next/no-img-element */}

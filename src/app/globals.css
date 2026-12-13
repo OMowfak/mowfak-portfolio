@@ -243,6 +243,10 @@
   color: var(--color-paper);
 }
 /* Case station: each pump's display is a case study; it lights up when the van pulls in */
+.cs-pump,
+.cs-all {
+  opacity: var(--cs-ui, 1);
+}
 .cs-pump {
   z-index: 10;
   transform-origin: 50% 100%;
