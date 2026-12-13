@@ -3,6 +3,7 @@ import { Img } from "@/components/Img";
 import { ProjectCard } from "@/components/ProjectCard";
 import { ProjectJourney } from "@/components/ProjectJourney";
 import { RoadTrip } from "@/components/RoadTrip";
+import { CaseStation } from "@/components/CaseStation";
 import { src } from "@/lib/image";
 import { Achievements, RoadBanner, SectionHead, WorkedWith } from "@/components/Sections";
 import { VintageWall } from "@/components/VintageWall";
@@ -38,7 +39,7 @@ export default function Home() {
 
       <WorkedWith />
 
-      {/* Road trip: the van drives past billboards that open into case studies */}
+      {/* Road trip: the van drives past billboards of UI shots */}
       <RoadTrip
         stops={projects.slice(0, 6).map((p) => ({
           slug: p.slug,
@@ -47,6 +48,17 @@ export default function Home() {
           year: p.year,
           services: p.services,
           shot: src(p.images.banner1),
+        }))}
+      />
+
+      {/* …then pulls into the Case station: every pump is a featured case study */}
+      <CaseStation
+        total={projects.length}
+        stops={projects.slice(0, 5).map((p) => ({
+          slug: p.slug,
+          title: p.title,
+          year: p.year,
+          shot: src(p.images.cover),
         }))}
       />
 

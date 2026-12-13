@@ -242,6 +242,43 @@
   background: var(--color-ink);
   color: var(--color-paper);
 }
+/* Case station: each pump's display is a case study; it lights up when the van pulls in */
+.cs-pump {
+  z-index: 10;
+  transform-origin: 50% 100%;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+}
+.cs-pump .cs-cta {
+  display: none;
+}
+.cs-pump[data-state="here"],
+.cs-pump:hover,
+.cs-pump:focus-visible {
+  z-index: 15;
+  transform: scale(1.35);
+  box-shadow: 4px 4px 0 0 var(--color-ink);
+}
+.cs-stage[data-small="true"] .cs-pump[data-state="here"] {
+  transform: scale(2.3);
+}
+.cs-pump[data-state="here"] .rt-shot,
+.cs-pump:hover .rt-shot {
+  filter: none;
+}
+.cs-pump[data-state="here"] .cs-cta,
+.cs-pump:hover .cs-cta,
+.cs-pump:focus-visible .cs-cta {
+  display: flex;
+}
+.cs-all {
+  transition: background-color 0.3s ease, color 0.3s ease, scale 0.3s ease;
+}
+.cs-all[data-state="here"],
+.cs-all:hover {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  scale: 1.15;
+}
 /* Project journey: cards wake up as the van reaches their station */
 .station .station-card {
   transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
