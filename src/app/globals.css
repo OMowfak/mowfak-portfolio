@@ -191,7 +191,11 @@
 /* Road trip: van on the desert road; stations colour in and become clickable when it arrives */
 .rt-van {
   filter: grayscale(1);
+  transition: filter 0.5s ease;
   animation: rt-bob 0.5s ease-in-out infinite alternate;
+}
+.rt-van:hover {
+  filter: none;
 }
 @keyframes rt-bob {
   to {

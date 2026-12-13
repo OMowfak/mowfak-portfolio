@@ -316,7 +316,7 @@ export function RoadTrip({ stops }: { stops: RoadStop[] }) {
             alt=""
             width={185}
             height={186}
-            className="rt-van pointer-events-none absolute select-none"
+            className="rt-van absolute select-none"
             style={{ left: 576, top: 478, zIndex: 950 }}
             draggable={false}
           />
