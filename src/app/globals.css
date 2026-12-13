@@ -200,6 +200,25 @@
 .rt-board {
   will-change: transform;
 }
+/* Black-and-white scene; a station's shot fills with colour when the van arrives */
+.rt-bw {
+  filter: grayscale(1);
+}
+.rt-shot {
+  filter: grayscale(1) contrast(1.05);
+  transition: filter 0.9s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rt-board[data-state="here"] .rt-shot {
+  filter: none;
+  transform: scale(1.03);
+}
+.rt-board:hover .rt-shot {
+  filter: none;
+}
+.rt-card[data-open="true"] .rt-shot {
+  filter: none;
+  transition-delay: 0.15s;
+}
 .rt-board .rt-frame {
   transition: box-shadow 0.3s ease;
 }

@@ -240,7 +240,7 @@ export function RoadTrip({ stops }: { stops: RoadStop[] }) {
 
   return (
     <section ref={sectionRef} className="road-trip relative" aria-labelledby="road-trip-title">
-      <div className="sticky top-0 h-[100svh] overflow-hidden bg-[#7d9587]">
+      <div className="sticky top-0 h-[100svh] overflow-hidden bg-[#8f8f8f]">
 
         {/* Stage in photo pixels */}
         <div
@@ -248,33 +248,36 @@ export function RoadTrip({ stops }: { stops: RoadStop[] }) {
           className="absolute left-0 top-0 origin-top-left"
           style={{ width: IMG_W, height: IMG_H }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={`${basePath}/road/desert-road.jpg`}
-            alt="A vintage van driving down an empty desert road"
-            width={IMG_W}
-            height={IMG_H}
-            className="absolute inset-0 h-full w-full select-none"
-            draggable={false}
-          />
-          {/* Blend the top edge of the photo into the plain sky above it */}
-          <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#7d9587] to-transparent" aria-hidden />
-          <svg className="pointer-events-none absolute inset-0" width={IMG_W} height={IMG_H} aria-hidden>
-            <g ref={postRef} />
-            {/* Solid half of the double centre line */}
-            <polygon
-              fill="#E9B53C"
-              points={[
-                project(-0.041, 0.3),
-                project(-0.019, 0.3),
-                project(-0.019, 1.02),
-                project(-0.041, 1.02),
-              ]
-                .map((p) => `${p.x},${p.y}`)
-                .join(" ")}
+          {/* Photo and road markings in black and white; only the van keeps its colour */}
+          <div className="rt-bw absolute inset-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`${basePath}/road/desert-road.jpg`}
+              alt="A vintage van driving down an empty desert road"
+              width={IMG_W}
+              height={IMG_H}
+              className="absolute inset-0 h-full w-full select-none"
+              draggable={false}
             />
-            <g ref={dashRef} />
-          </svg>
+            {/* Blend the top edge of the photo into the plain sky above it */}
+            <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#8f8f8f] to-transparent" aria-hidden />
+            <svg className="pointer-events-none absolute inset-0" width={IMG_W} height={IMG_H} aria-hidden>
+              <g ref={postRef} />
+              {/* Solid half of the double centre line */}
+              <polygon
+                fill="#E9B53C"
+                points={[
+                  project(-0.041, 0.3),
+                  project(-0.019, 0.3),
+                  project(-0.019, 1.02),
+                  project(-0.041, 1.02),
+                ]
+                  .map((p) => `${p.x},${p.y}`)
+                  .join(" ")}
+              />
+              <g ref={dashRef} />
+            </svg>
+          </div>
 
           {stops.map((st, i) => (
             <Link
@@ -298,7 +301,7 @@ export function RoadTrip({ stops }: { stops: RoadStop[] }) {
                   src={st.shot}
                   alt=""
                   loading="lazy"
-                  className="block aspect-[16/10] w-full border border-ink object-cover object-top"
+                  className="rt-shot block aspect-[16/10] w-full border border-ink object-cover object-top"
                 />
                 <span className="block truncate px-1 pt-2 text-lg font-bold leading-tight">{st.title}</span>
               </span>
@@ -364,7 +367,7 @@ export function RoadTrip({ stops }: { stops: RoadStop[] }) {
                 src={st.shot}
                 alt={`${st.title} UI`}
                 loading="lazy"
-                className="block aspect-[16/9] max-h-[30svh] w-full border-b-[3px] border-ink object-cover object-top"
+                className="rt-shot block aspect-[16/9] max-h-[30svh] w-full border-b-[3px] border-ink object-cover object-top"
               />
               <span className="block p-4">
                 <span className="block text-xl font-bold leading-tight md:text-2xl">{st.title}</span>
