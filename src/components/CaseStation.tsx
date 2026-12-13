@@ -25,14 +25,15 @@ const PUMPS = [
   { x: 1004, y: 510, w: 26, h: 82 },
 ];
 const VAN = { x: 734, y: 497, w: 171, h: 153 }; // parked spot (top-left and size)
-const VAN_START = { scale: 1.27, bottom: 690 }; // at the entrance, matching the van at the end of the turn
+const VAN_START = { scale: 1.4, bottom: 752 }; // just through the entrance, close to the camera
+const CANOPY = { x: 575, w: 640 }; // the canopy, which the entrance view is framed on
 const ALL_SIGN = { x: 323, y: 353, w: 120, h: 46 }; // the small plate under the big sign
 const SCREEN_BASE_W = 220; // pump overlay width in CSS px before scaling to the pump
 
 const ARRIVE = 1.1; // screens: van drives in from the camera to its parking spot
 const MOVE = 0.65; // screens: camera glides to the next pump
 const DWELL = 0.85; // screens: close-up on a pump
-const OUTRO = 0.7; // screens: camera pulls back to the whole station
+const OUTRO = 0.7; // screens: camera pulls back to the whole station (and its sign)
 
 /** How many screens of scrolling the Case station needs. */
 export function caseStationPlan(count: number) {
@@ -81,46 +82,70 @@ export function CaseStation({
     let W = 0;
     let H = 0;
     let overview: View = { cx: IMG_W / 2, cy: IMG_H / 2, zoom: 1 };
+    let entrance: View = overview;
+    // Keep the camera inside the photo (the sky colour may show above it, never beside or below).
+    const inside = (v: View): View => {
+      const k = sc * v.zoom;
+      const halfW = W / 2 / k;
+      const cx =
+        IMG_W > 2 * halfW
+          ? Math.min(IMG_W - halfW, Math.max(halfW, v.cx))
+          : IMG_W / 2;
+      const cy = Math.min(IMG_H - H / 2 / k, v.cy);
+      return { cx, cy, zoom: v.zoom };
+    };
     const fit = () => {
       W = root.clientWidth;
       H = window.innerHeight;
       sc = Math.max(W / IMG_W, Math.min(H / IMG_H, W / (IMG_W * 0.62)));
       const baseX = (W - IMG_W * sc) / 2;
       const baseY = H - IMG_H * sc;
+      // The wide shot (with the sign and the road) is kept for the end.
       overview = {
         cx: (W / 2 - baseX) / sc,
         cy: (H / 2 - baseY) / sc,
         zoom: 1,
       };
+      // Coming in through the entrance: straight on to the canopy and its pumps.
+      const kEntrance = Math.max(sc, (W * 0.72) / CANOPY.w);
+      entrance = inside({
+        cx: CANOPY.x + CANOPY.w / 2,
+        cy: 520,
+        zoom: kEntrance / sc,
+      });
     };
     // Close-up on a pump: about 6× magnification, never taller than ~55% of the screen.
     const pumpView = (i: number): View => {
       const p = pumps[i];
       const mag = Math.min(6, (0.55 * H) / p.h);
-      return {
+      return inside({
         cx: p.x + p.w / 2,
         cy: p.y + p.h / 2 + 4,
         zoom: Math.max(1, mag / sc),
-      };
+      });
+    };
+    // Zoom like a camera operator: the point we are heading for glides steadily to the centre
+    // while the zoom changes, so it never leaves the screen on the way.
+    const toward = (from: View, to: View, e: number): View => {
+      const k0 = sc * from.zoom;
+      const zoom = Math.exp(Math.log(from.zoom) + (Math.log(to.zoom) - Math.log(from.zoom)) * e);
+      const k = sc * zoom;
+      const sx = (to.cx - from.cx) * k0 * (1 - e);
+      const sy = (to.cy - from.cy) * k0 * (1 - e);
+      return { cx: to.cx - sx / k, cy: to.cy - sy / k, zoom };
     };
     const mix = (a: View, b: View, t: number): View => {
       const e = ease(t);
-      return {
-        cx: a.cx + (b.cx - a.cx) * e,
-        cy: a.cy + (b.cy - a.cy) * e,
-        zoom: Math.exp(
-          Math.log(a.zoom) + (Math.log(b.zoom) - Math.log(a.zoom)) * e,
-        ),
-      };
+      return b.zoom >= a.zoom ? toward(a, b, e) : toward(b, a, 1 - e);
     };
 
     /** Where the story is, a given number of screens into the station. */
     const at = (s: number) => {
       const arrive = clamp(s / ARRIVE);
       let x = s - ARRIVE;
-      if (x <= 0) return { arrive, view: overview, focus: -1, end: false };
+      if (x <= 0) return { arrive, view: entrance, focus: -1, end: false };
       for (let i = 0; i < n; i++) {
-        const from = i === 0 ? overview : pumpView(i - 1);
+        const from = i === 0 ? entrance : pumpView(i - 1);
         if (x < MOVE)
           return {
             arrive,
@@ -163,7 +188,7 @@ export function CaseStation({
       const a = ease(arrive);
       const vs = VAN_START.scale + (1 - VAN_START.scale) * a;
       const bottom = VAN_START.bottom + (VAN.y + VAN.h - VAN_START.bottom) * a;
-      const vx = overview.cx + (VAN.x + VAN.w / 2 - overview.cx) * a;
+      const vx = entrance.cx + (VAN.x + VAN.w / 2 - entrance.cx) * a;
       van.style.transform = `translate(${vx - (VAN.w * vs) / 2}px, ${bottom - VAN.h * vs}px) scale(${vs})`;
 
       pumpEls.forEach((el, i) => {
