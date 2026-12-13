@@ -17,7 +17,7 @@ export function Footer() {
           ))}
         </nav>
 
-        <ul className="flex flex-col gap-0.5 self-end text-xs uppercase">
+        <ul className="flex flex-col gap-0.5 self-end text-xs">
           {socials.map((s) => (
             <li key={s.label}>
               <a href={s.href} target={s.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="hover:underline">
@@ -31,7 +31,7 @@ export function Footer() {
           <a href={`mailto:${site.email}`} className="btn-ghost text-base">
             Hire me <span aria-hidden className="ml-6">→</span>
           </a>
-          <p className="text-xs uppercase text-paper/50 md:self-start">
+          <p className="text-xs text-paper/50 md:self-start">
             © {year} {site.name}
           </p>
         </div>

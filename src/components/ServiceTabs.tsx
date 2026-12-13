@@ -19,7 +19,7 @@ export function ServiceTabs({ services, intro }: { services: Service[]; intro: s
             aria-selected={i === active}
             aria-controls={`panel-${svc.slug}`}
             onClick={() => setActive(i)}
-            className={`shrink-0 grow whitespace-nowrap border-r border-line px-5 py-3 text-sm uppercase last:border-r-0 ${
+            className={`shrink-0 grow whitespace-nowrap border-r border-line px-5 py-3 text-sm last:border-r-0 ${
               i === active ? "bg-ink text-paper" : "hover:bg-neutral-100"
             }`}
           >
@@ -56,7 +56,7 @@ export function ServiceTabs({ services, intro }: { services: Service[]; intro: s
           </div>
           <ul className="border-t border-line px-4 py-8 md:px-8 md:py-10 lg:border-l lg:border-t-0">
             {s.details.map((d) => (
-              <li key={d} className="border-b border-dotted border-line py-3 text-sm uppercase last:border-b-0">
+              <li key={d} className="border-b border-dotted border-line py-3 text-sm last:border-b-0">
                 {d}
               </li>
             ))}

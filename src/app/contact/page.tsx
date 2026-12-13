@@ -51,14 +51,14 @@ export default function ContactPage() {
                 rel="noreferrer"
                 className="group block bg-paper"
               >
-                <div className="flex justify-between border-b border-line px-3 py-2 text-xs uppercase">
+                <div className="flex justify-between border-b border-line px-3 py-2 text-xs">
                   <span>{c.title}</span>
                   <span>{c.tag}</span>
                 </div>
                 <div className="relative aspect-[4/3] overflow-hidden">
                   <Img url={c.image} alt={c.alt} sizes="(min-width: 768px) 33vw, 100vw" />
                 </div>
-                <div className="flex justify-between gap-4 border-t border-line px-3 py-2 text-xs uppercase">
+                <div className="flex justify-between gap-4 border-t border-line px-3 py-2 text-xs">
                   <span>{c.line}</span>
                   <span className="shrink-0 group-hover:underline">{c.action}</span>
                 </div>

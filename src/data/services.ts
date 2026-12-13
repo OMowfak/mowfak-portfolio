@@ -14,7 +14,7 @@ export const servicesIntro =
 export const services: Service[] = [
   {
     slug: "product-strategy",
-    title: "Product Strategy",
+    title: "Product strategy",
     subtitle: "I connect user needs with business goals, so every screen has a reason to exist.",
     short:
       "Competitive audits, product thinking, and clear priorities help teams decide what to build first — and what not to build at all.",
@@ -31,7 +31,7 @@ export const services: Service[] = [
   },
   {
     slug: "ux-research",
-    title: "UX Research",
+    title: "UX research",
     subtitle:
       "Great products start with understanding people. I research to replace assumptions with evidence.",
     short:
@@ -49,7 +49,7 @@ export const services: Service[] = [
   },
   {
     slug: "ui-design",
-    title: "UI Design",
+    title: "UI design",
     subtitle: "Visually engaging interfaces that stay clear under real-world complexity.",
     short:
       "From wireframes to polished, accessible UI for web and mobile — in English and Arabic, light and dark.",
@@ -66,7 +66,7 @@ export const services: Service[] = [
   },
   {
     slug: "ai-prototyping",
-    title: "AI Prototyping",
+    title: "AI prototyping",
     subtitle: "I use AI and vibe-coding tools to move from idea to something testable — fast.",
     short:
       "With Figma Make, Lovable, Claude, and Framer, I turn concepts into working prototypes and sites that teams can click, test, and ship.",
@@ -83,7 +83,7 @@ export const services: Service[] = [
   },
   {
     slug: "design-systems",
-    title: "Design Systems",
+    title: "Design systems",
     subtitle: "One shared language for design and development, built to scale across products.",
     short:
       "I build and maintain design systems that keep multiple products consistent and make every new screen faster to design and build.",

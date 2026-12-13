@@ -53,7 +53,7 @@ export function SelectionFrame() {
   ];
   return (
     <div className="relative h-full w-full">
-      <span className="absolute -top-5 left-0 text-[10px] font-medium uppercase tracking-wide">Frame · 1440</span>
+      <span className="absolute -top-5 left-0 text-[10px] font-medium tracking-wide">Frame · 1440</span>
       <svg viewBox="-5 -5 130 90" className="h-full w-full overflow-visible">
         <rect x="0" y="0" width="120" height="80" fill="var(--color-paper)" stroke="currentColor" strokeWidth={1.5} />
         <text x="60" y="52" textAnchor="middle" fontSize="34" fontWeight="500" fill="currentColor">Aa</text>
@@ -79,7 +79,7 @@ export function Cursor({ name }: { name: string }) {
 export function StickyNote({ text }: { text: string }) {
   return (
     <div className="flex h-full w-full -rotate-6 flex-col justify-between border-2 border-ink bg-paper p-2 shadow-[4px_4px_0_0_var(--color-ink)]">
-      <span className="text-[12px] font-medium uppercase leading-tight">{text}</span>
+      <span className="text-[12px] font-medium leading-tight">{text}</span>
       <span className="self-end text-[10px]">— OM</span>
     </div>
   );
@@ -112,7 +112,7 @@ export function Swatches() {
           />
         ))}
       </div>
-      <span className="text-[10px] font-medium uppercase tracking-wide">#000000</span>
+      <span className="text-[10px] font-medium tracking-wide">#000000</span>
     </div>
   );
 }
@@ -142,17 +142,17 @@ export function LayoutGrid() {
 type Item = { x: number; bottom: number; w: number; h?: number; node: ReactNode };
 
 const items: Item[] = [
-  { x: 10, bottom: 0, w: 110, h: 120, node: <Signpost label="UX RESEARCH" /> },
+  { x: 10, bottom: 0, w: 110, h: 120, node: <Signpost label="UX research" /> },
   { x: 160, bottom: 70, w: 140, h: 84, node: <PenTool /> },
   { x: 330, bottom: 0, w: 120, h: 80, node: <SelectionFrame /> },
   { x: 480, bottom: 112, w: 90, node: <Cursor name="Omar" /> },
   { x: 500, bottom: 4, w: 70, h: 70, node: <StickyNote text="Ship it!" /> },
-  { x: 620, bottom: 0, w: 120, h: 132, node: <Signpost label="PROTOTYPE →" /> },
+  { x: 620, bottom: 0, w: 120, h: 132, node: <Signpost label="Prototype →" /> },
   { x: 770, bottom: 0, w: 52, h: 96, node: <PhoneWireframe /> },
   { x: 850, bottom: 96, w: 120, node: <Swatches /> },
   { x: 880, bottom: 0, w: 100, h: 64, node: <LayoutGrid /> },
   { x: 1020, bottom: 60, w: 44, h: 44, node: <ComponentIcon /> },
-  { x: 1090, bottom: 0, w: 90, h: 104, node: <Signpost label="UI KIT" /> },
+  { x: 1090, bottom: 0, w: 90, h: 104, node: <Signpost label="UI kit" /> },
 ];
 
 /** The van driving down the road past design tools, recreated from the Framer “Projects x Car” section. */

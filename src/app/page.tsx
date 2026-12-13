@@ -21,7 +21,7 @@ export default function Home() {
               Mowfak
             </h1>
             <div className="flex flex-col gap-4">
-              <p className="text-[9cqw] uppercase leading-none">{site.tagline}</p>
+              <p className="text-[9cqw] font-bold leading-none">{site.tagline}</p>
               <p className="max-w-sm text-sm">
                 {site.role} in {site.location} — designing fintech, healthcare, HR, and EdTech products with an
                 engineer’s mind.

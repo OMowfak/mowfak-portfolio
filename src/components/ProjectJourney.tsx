@@ -140,7 +140,7 @@ export function ProjectJourney({ stations }: { stations: Station[] }) {
       order = stationD.map((_, i) => i).sort((a, b) => stationD[a] - stationD[b]);
       order.forEach((cellIndex, n) => {
         const label = cells[cellIndex].querySelector("[data-sign]");
-        if (label) label.textContent = `ST.${String(n + 1).padStart(2, "0")}`;
+        if (label) label.textContent = `St.${String(n + 1).padStart(2, "0")}`;
       });
 
       // Scroll → distance keyframes. Each lane owns a band of scroll around its own height,
@@ -259,7 +259,7 @@ export function ProjectJourney({ stations }: { stations: Station[] }) {
       <div className="pointer-events-none sticky top-[calc(100svh-4.75rem)] z-30 h-0" aria-hidden>
         <div className="shell">
           <div className="inline-flex items-center gap-3 border-2 border-ink bg-paper px-3 py-2 shadow-[4px_4px_0_0_var(--color-ink)]">
-            <span className="text-[10px] font-medium uppercase tracking-wide">Next stop</span>
+            <span className="text-[10px] font-medium tracking-wide">Next stop</span>
             <span ref={nextRef} className="flux-label text-base leading-none md:text-lg">
               {stations[0]?.title}
             </span>
@@ -298,7 +298,7 @@ export function ProjectJourney({ stations }: { stations: Station[] }) {
                       data-sign
                       className="station-sign flux-label border-2 border-ink bg-paper px-2 py-0.5 text-sm leading-none md:text-base"
                     >
-                      {`ST.${String(i + 1).padStart(2, "0")}`}
+                      {`St.${String(i + 1).padStart(2, "0")}`}
                     </span>
                     <span className="h-[50px] w-0.5 bg-ink md:h-[96px]" />
                   </div>

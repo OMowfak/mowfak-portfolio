@@ -42,9 +42,9 @@ export default async function ProjectPage({ params }: Props) {
         <div className="flex flex-col justify-between gap-12 px-4 py-8 md:px-8 md:py-10">
           <div>
             <h1 className="heading text-5xl md:text-7xl">{project.title}</h1>
-            <p className="mt-5 max-w-md text-sm uppercase">{project.subtitle}</p>
+            <p className="mt-5 max-w-md text-sm">{project.subtitle}</p>
           </div>
-          <dl className="text-xs uppercase">
+          <dl className="text-xs">
             {meta.map(([k, v]) => (
               <div key={k} className="flex justify-between gap-6 border-b border-dotted border-line py-2.5">
                 <dt>{k}</dt>
@@ -75,7 +75,7 @@ export default async function ProjectPage({ params }: Props) {
               <Img url={site.portrait} alt="Omar Mowfak" sizes="14rem" />
             </div>
           </div>
-          <p className="mt-4 text-sm uppercase">{site.name}</p>
+          <p className="mt-4 text-sm">{site.name}</p>
           <p className="text-sm text-muted">{project.role}</p>
         </aside>
       </div>
@@ -137,7 +137,7 @@ export default async function ProjectPage({ params }: Props) {
       </div>
 
       {/* Prev / next */}
-      <nav aria-label="More projects" className="grid border-x border-b border-line text-sm uppercase sm:grid-cols-2">
+      <nav aria-label="More projects" className="grid border-x border-b border-line text-sm sm:grid-cols-2">
         {prev ? (
           <Link href={`/projects/${prev.slug}`} className="px-4 py-4 hover:bg-ink hover:text-paper md:px-8">
             ← {prev.title}

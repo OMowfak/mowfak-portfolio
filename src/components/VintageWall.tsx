@@ -78,7 +78,7 @@ export function VintageWall({ background, items }: { background: string; items: 
                     className="photo w-auto object-cover"
                     style={{ height: `min(${item.height}px, ${(item.height! / 900) * 100}vw)` }}
                   />
-                  <figcaption className="px-0.5 pb-0.5 text-[10px] uppercase md:text-xs">{item.caption}</figcaption>
+                  <figcaption className="px-0.5 pb-0.5 text-[10px] md:text-xs">{item.caption}</figcaption>
                 </>
               )}
             </figure>

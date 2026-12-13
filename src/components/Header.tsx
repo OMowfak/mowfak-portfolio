@@ -25,7 +25,7 @@ export function Header() {
           <div className="frame flex items-stretch justify-between bg-paper">
             <Link
               href="/"
-              className="flex items-center py-2 pl-5 text-2xl tracking-[0.16em] md:pl-8 md:text-[28px]"
+              className="flex items-center py-2 pl-5 text-2xl font-bold tracking-tight md:pl-8 md:text-[28px]"
               aria-label={`${site.name} — home`}
             >
               {site.shortName}
@@ -85,7 +85,7 @@ export function Header() {
               </nav>
               <div className="flex flex-1 flex-col justify-between gap-8 text-sm">
                 <p className="text-paper/80">{site.footerBlurb}</p>
-                <ul className="flex flex-col gap-1 text-xs uppercase">
+                <ul className="flex flex-col gap-1 text-xs">
                   {socials.map((s) => (
                     <li key={s.label}>
                       <a href={s.href} target={s.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="hover:underline">

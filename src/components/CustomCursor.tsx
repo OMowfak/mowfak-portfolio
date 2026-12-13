@@ -38,7 +38,7 @@ export function CustomCursor() {
         }`}
       >
         {kind === "view" ? (
-          <span className="block bg-ink px-3 py-1.5 text-xs uppercase text-paper">View</span>
+          <span className="block bg-ink px-3 py-1.5 text-xs text-paper">View</span>
         ) : (
           <Cassette />
         )}

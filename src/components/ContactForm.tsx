@@ -32,13 +32,13 @@ export function ContactForm() {
   }
 
   const field = "w-full border-0 border-b border-line bg-transparent py-2 outline-none placeholder:text-neutral-400 focus:border-b-2";
-  const label = "mt-1 block text-xs uppercase";
+  const label = "mt-1 block text-xs";
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-6">
       <div>
-        <p className="text-sm uppercase">Want to work together?</p>
-        <p className="mt-2 max-w-md text-xs uppercase leading-relaxed">
+        <p className="text-sm">Want to work together?</p>
+        <p className="mt-2 max-w-md text-xs leading-relaxed">
           You’re in the right place. Send a quick message about a role, a project, or a collaboration idea — or just say
           hello. I’ll get back to you as soon as I can.
         </p>
@@ -75,7 +75,7 @@ export function ContactForm() {
       <button type="submit" className="btn justify-center">
         Submit
       </button>
-      <p role="status" className="text-xs uppercase">
+      <p role="status" className="text-xs">
         {sent ? "Your email app should open with the message ready to send." : ""}
       </p>
     </form>

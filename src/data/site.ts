@@ -1,8 +1,8 @@
 export const site = {
   name: "Omar Mowfak",
-  shortName: "MOWFAK",
+  shortName: "Mowfak",
   role: "Product Designer",
-  tagline: "NO-CODE NO PROBLEM",
+  tagline: "No-code, no problem",
   location: "Cairo, Egypt",
   email: "om.mowfak@gmail.com",
   phone: "+20 155 4101826",

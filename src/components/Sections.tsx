@@ -9,7 +9,7 @@ import { Img } from "./Img";
 export function PageTitle({ children }: { children: string }) {
   return (
     <div className="frame border-t-0 px-4 py-6 md:px-8 md:py-10">
-      <h1 className="display rise break-words text-[15vw] uppercase md:text-[9.5rem]">{children}</h1>
+      <h1 className="display rise break-words text-[15vw] md:text-[9.5rem]">{children}</h1>
     </div>
   );
 }
@@ -95,7 +95,7 @@ export function WorkedWith() {
                 c.size === "lg" ? "max-h-16 md:max-h-20" : "max-h-10 md:max-h-12"
               }`}
             />
-            <span className="logo-name pointer-events-none absolute inset-x-0 bottom-3 px-2 text-center text-[11px] font-medium uppercase tracking-wide">
+            <span className="logo-name pointer-events-none absolute inset-x-0 bottom-3 px-2 text-center text-[11px] font-medium tracking-wide">
               {c.name}
             </span>
           </li>
@@ -106,7 +106,7 @@ export function WorkedWith() {
             className="flex h-full min-h-32 flex-col items-center justify-center gap-2 px-4 text-center text-paper md:min-h-40"
           >
             <span className="flux-label text-xl leading-none md:text-2xl">Your product?</span>
-            <span className="text-[11px] font-medium uppercase tracking-wide">Let’s talk →</span>
+            <span className="text-[11px] font-medium tracking-wide">Let’s talk →</span>
           </Link>
         </li>
       </ul>

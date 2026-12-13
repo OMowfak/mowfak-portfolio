@@ -10,8 +10,8 @@ export function ProjectCard({ project, priority, flat }: { project: Project; pri
       className={`group frame block bg-paper transition-transform hover:-translate-y-1 ${flat ? "" : "mb-4 break-inside-avoid"}`}
     >
       <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
-        <h3 className="text-base">{project.title}</h3>
-        <span className="text-xs uppercase text-muted">{project.year}</span>
+        <h3 className="text-base font-bold">{project.title}</h3>
+        <span className="text-xs text-muted">{project.year}</span>
       </div>
       <div className="overflow-hidden border-b border-line bg-neutral-100">
         <Img
@@ -23,7 +23,7 @@ export function ProjectCard({ project, priority, flat }: { project: Project; pri
           className="group-hover:scale-[1.02]"
         />
       </div>
-      <ul className="flex flex-wrap gap-x-3 gap-y-1 px-4 py-2.5 text-xs uppercase">
+      <ul className="flex flex-wrap gap-x-3 gap-y-1 px-4 py-2.5 text-xs">
         {project.services.map((s) => (
           <li key={s}>{s}</li>
         ))}

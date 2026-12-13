@@ -15,7 +15,7 @@ export default function AboutPage() {
   return (
     <>
       <section className="shell">
-        <PageTitle>About-me</PageTitle>
+        <PageTitle>About me</PageTitle>
         <div className="relative aspect-[16/7] border-x border-b border-line">
           <Img url={decor.aboutTv} alt="" priority sizes="100vw" />
         </div>
@@ -52,7 +52,7 @@ export default function AboutPage() {
           <h2 id="experience" className="heading px-4 py-8 text-4xl md:px-8 md:py-10 md:text-6xl">
             Where I’ve designed, learned, and led
           </h2>
-          <p className="border-t border-line px-4 py-8 text-sm uppercase leading-relaxed md:px-8 md:py-10 lg:border-l lg:border-t-0">
+          <p className="border-t border-line px-4 py-8 text-sm leading-relaxed md:px-8 md:py-10 lg:border-l lg:border-t-0">
             From agency work for Saudi clients to in-house product teams and student communities — every role taught me
             something about building products with people, not just for them. Along the way I mentored 25+ aspiring
             designers as Head of the UI/UX Circle at CAT Reloaded.
@@ -65,7 +65,7 @@ export default function AboutPage() {
                 <Img url={e.image} alt="" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
               </div>
               <p className="mt-4 text-xl">{e.company}</p>
-              <p className="text-xs uppercase">{e.role}</p>
+              <p className="text-xs">{e.role}</p>
             </li>
           ))}
         </ul>
@@ -77,7 +77,7 @@ export default function AboutPage() {
             <h2 id="work-together" className="heading text-4xl md:text-6xl">
               Let’s work together
             </h2>
-            <p className="max-w-md text-sm uppercase leading-relaxed">
+            <p className="max-w-md text-sm leading-relaxed">
               I’m open to product design roles and freelance projects. If you’re building something in fintech,
               healthcare, or EdTech — or anything that needs clear thinking and careful craft — I’d love to hear about
               it.
@@ -90,7 +90,7 @@ export default function AboutPage() {
             <div className="relative aspect-square border border-paper/40 bg-paper">
               <Img url={site.portrait} alt="Portrait of Omar Mowfak" sizes="(min-width: 1024px) 40vw, 100vw" />
             </div>
-            <div className="mt-3 flex justify-between text-xs uppercase">
+            <div className="mt-3 flex justify-between text-xs">
               <span>*Omar</span>
               <span className="text-right">Product designer, engineer, and mentor — based in Cairo</span>
             </div>
