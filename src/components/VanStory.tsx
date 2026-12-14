@@ -102,12 +102,20 @@ export function VanStory({
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
     };
+    // How far the pinned scene travels while the section scrolls past (see .van-pin in globals.css).
+    const setTravel = () =>
+      section.style.setProperty("--van-travel", `${Math.max(0, section.offsetHeight - window.innerHeight)}px`);
+    const onResize = () => {
+      setTravel();
+      onScroll();
+    };
+    setTravel();
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("resize", onResize);
     return () => {
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", onResize);
       cancelAnimationFrame(raf);
     };
   }, [road]);
@@ -115,11 +123,11 @@ export function VanStory({
   return (
     <section
       ref={sectionRef}
-      className="van-story relative"
+      className="van-story relative bg-ink"
       style={{ height: `${height}svh` }}
       aria-label="The van's road trip: UI shots, then case studies"
     >
-      <div className="sticky top-0 h-[100svh] overflow-hidden bg-ink">
+      <div className="van-pin h-[100svh] overflow-hidden bg-ink">
         <div ref={stationRef} className="invisible absolute inset-0 opacity-0">
           <CaseStation stops={cases} total={totalCases} sectionRef={sectionRef} offset={stationStart} />
         </div>

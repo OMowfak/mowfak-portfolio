@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { nav, site, socials } from "@/data/site";
 import { AudioToggle } from "./AudioToggle";
 
-/** Framer-style header: logo, “Play & scroll” music button, and a black menu square that opens a full menu panel. */
+/** Framer-style header: a black bar with a white frame holding the logo, the “Play & scroll” music button, and a menu square that opens a full menu panel. */
 export function Header() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -22,10 +22,10 @@ export function Header() {
     <header className="sticky top-0 z-50 pt-4">
       <div className="shell">
         <div className="relative">
-          <div className="frame flex items-stretch justify-between bg-paper">
+          <div className="frame flex items-stretch justify-between border-paper bg-ink text-paper">
             <Link
               href="/"
-              className="flex items-center py-2 pl-5 text-2xl font-bold tracking-tight md:pl-8 md:text-[28px]"
+              className="flex items-center py-2 pl-5 text-2xl font-bold tracking-tight focus-visible:outline-paper md:pl-8 md:text-[28px]"
               aria-label={`${site.name} — home`}
             >
               {site.shortName}
@@ -34,7 +34,7 @@ export function Header() {
               <AudioToggle />
               <button
                 type="button"
-                className="m-1.5 flex h-11 w-11 items-center justify-center bg-ink text-paper"
+                className="m-1.5 flex h-11 w-11 items-center justify-center border border-paper bg-ink text-paper focus-visible:outline-paper"
                 aria-expanded={open}
                 aria-controls="site-menu"
                 aria-label={open ? "Close menu" : "Open menu"}
@@ -61,7 +61,7 @@ export function Header() {
 
           <div
             id="site-menu"
-            className={`absolute inset-x-0 top-full origin-top bg-ink p-6 text-paper transition-[opacity,transform] duration-300 md:p-8 ${
+            className={`absolute inset-x-0 top-full origin-top border border-t-0 border-paper bg-ink p-6 text-paper transition-[opacity,transform] duration-300 md:p-8 ${
               open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"
             }`}
           >

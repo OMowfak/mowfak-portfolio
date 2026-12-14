@@ -139,6 +139,44 @@
 .road-strip {
   animation: drift 45s linear infinite;
 }
+/* Van story: the scene stays pinned to the screen while its tall section scrolls past.
+   Plain `position: sticky` is the fallback. Where scroll-driven animations exist (Safari 26,
+   Chrome) the scene is moved with a scroll-linked transform instead, because Safari 26 treats a
+   full-screen sticky or fixed layer like a toolbar and paints a solid strip of its colour under
+   its floating bottom bar, covering the page there. With reduced motion (all animations off)
+   it stays sticky. */
+.van-pin {
+  position: sticky;
+  top: 0;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .van-story {
+      view-timeline-name: --van-story;
+      view-timeline-axis: block;
+    }
+    .van-pin {
+      position: absolute;
+      inset-inline: 0;
+      top: 0;
+      will-change: transform;
+      animation-name: van-pin;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --van-story;
+      animation-range: contain 0% contain 100%;
+    }
+  }
+}
+@keyframes van-pin {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(var(--van-travel, 0px));
+  }
+}
 /* Black-and-white van with a light bounce, like it is driving on the road */
 .van {
   filter: grayscale(1) contrast(1.15);

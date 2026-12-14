@@ -49,7 +49,7 @@ export function AudioToggle() {
       onClick={toggle}
       aria-pressed={playing}
       aria-label={playing ? "Pause music" : "Play music"}
-      className="rise flex items-center gap-3 px-4 text-xs [animation-delay:0.4s]"
+      className="rise flex items-center gap-3 px-4 text-xs focus-visible:outline-paper [animation-delay:0.4s]"
     >
       <span className="hidden sm:inline">Play &amp; scroll</span>
       <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#b0b0b0] text-ink">
